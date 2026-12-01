@@ -2,14 +2,15 @@
 <html lang="pl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Trening</title>
   <!-- Ikona i ustawienia do „Dodaj do ekranu początkowego” -->
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="ikona-180.png">
   <link rel="icon" href="ikona-192.png">
   <meta name="theme-color" content="#111111">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="konto.css?v=14">
 </head>
 <body>
   <main>
@@ -85,17 +86,47 @@
  
       <div id="szczegoly"></div>
     </section>
+ 
+    <!-- ===== ZAKŁADKA KONTO ===== -->
+    <section id="tab-konto" class="tab">
+      <h1>Konto</h1>
+      <div id="konto-info"></div>
+    </section>
   </main>
+ 
+  <!-- ===== EKRAN LOGOWANIA (zasłania aplikację, dopóki się nie zalogujesz) ===== -->
+  <div id="logowanie" class="ekran-logowania" hidden>
+    <div class="karta">
+      <h1>🏋️ Trening</h1>
+      <p id="log-opis"></p>
+      <form id="log-form">
+        <input id="log-email" type="email" placeholder="E-mail" autocomplete="email" required>
+        <input id="log-haslo" type="password" placeholder="Hasło" minlength="6" required>
+        <p id="log-blad" class="blad"></p>
+        <p id="log-info" class="info"></p>
+        <button id="log-przycisk" type="submit">Zaloguj się</button>
+      </form>
+      <button id="log-tryb" class="link"></button>
+      <button id="log-reset" class="link cichy">Nie pamiętasz hasła?</button>
+      <button id="log-bez" class="link cichy">Używaj bez konta (dane tylko na tym urządzeniu)</button>
+    </div>
+  </div>
  
   <nav>
     <button data-tab="tab-trening" class="active">🏋️ Trening</button>
     <button data-tab="tab-kalendarz">📅 Kalendarz</button>
+    <button data-tab="tab-konto">👤 Konto</button>
   </nav>
  
-  <script src="cwiczenia.js?v=12"></script>
-  <script src="cialo.js?v=12"></script>
-  <script src="app.js?v=12"></script>
-  <script src="wlasne.js?v=12"></script>
+  <!-- Biblioteka Supabase (logowanie + baza) i Twoje ustawienia -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js?v=14"></script>
+ 
+  <script src="cwiczenia.js?v=13"></script>
+  <script src="cialo.js?v=13"></script>
+  <script src="app.js?v=13"></script>
+  <script src="wlasne.js?v=13"></script>
+  <script src="konto.js?v=14"></script>
 </body>
 </html>
  
