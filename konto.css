@@ -1,0 +1,29 @@
+/* =====================================================
+   KONTO I LOGOWANIE (krok 14)
+   ===================================================== */
+ 
+/* Trzy zakładki na dole – trochę mniejsze, żeby zmieściły się na iPhonie */
+nav button { padding: 16px 4px; font-size: 15px; white-space: nowrap; }
+ 
+/* Ekran logowania na całą stronę */
+.ekran-logowania {
+  position: fixed; inset: 0; z-index: 100; background: #111; overflow-y: auto;
+  padding: calc(48px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom));
+}
+.ekran-logowania .karta { max-width: 400px; margin: 0 auto; }
+.ekran-logowania h1 { text-align: center; font-size: 34px; margin-bottom: 8px; }
+#log-opis { text-align: center; color: #aaa; line-height: 1.4; margin-bottom: 24px; }
+.ekran-logowania form button:disabled { opacity: .5; }
+.ekran-logowania .link { margin-top: 10px; }
+.link.cichy { background: none; border: none; color: #888; font-weight: normal; font-size: 14px; }
+.info { color: #4ade80; font-size: 14px; line-height: 1.4; margin-bottom: 10px; }
+.info:empty { display: none; }
+ 
+/* Zakładka Konto */
+.konto-karta { background: #1c1c1c; border-radius: 14px; padding: 16px; line-height: 1.5; }
+.konto-karta b { font-size: 18px; word-break: break-all; }
+#konto-status { margin-top: 10px; color: #aaa; font-size: 14px; }
+#konto-status:empty { display: none; }
+.konto-opis { color: #888; font-size: 14px; line-height: 1.5; margin: 16px 0; }
+.link.wyloguj { color: #f87171; }
+ 
