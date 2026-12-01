@@ -1,0 +1,714 @@
+// =====================================================
+// DANE
+// treningi: [{ id, data: "2026-11-30", cwiczenie, serie, powt, ciezar }]
+// oceny:    { "2026-11-30": 4, ... }  -> ocena całego dnia 1–5
+// zegarek:  { "2026-11-30": { kcal: 450, hr: 132, hrmax: 168, min: 62 } }
+//           -> dane z Apple Watch (osobny klucz, stare dane zostają bez zmian)
+// =====================================================
+let treningi = JSON.parse(localStorage.getItem("treningi")) || [];
+let oceny = JSON.parse(localStorage.getItem("oceny")) || {};
+let zegarek = JSON.parse(localStorage.getItem("zegarek")) || {};
+ 
+function zapisz() {
+  localStorage.setItem("treningi", JSON.stringify(treningi));
+  localStorage.setItem("oceny", JSON.stringify(oceny));
+  localStorage.setItem("zegarek", JSON.stringify(zegarek));
+}
+ 
+// Dzień treningowy = są ćwiczenia ALBO dane z zegarka (np. samo cardio)
+function dzienTreningowy(data) {
+  return cwiczeniaDnia(data).length > 0 || !!zegarek[data];
+}
+ 
+// Data w formacie RRRR-MM-DD (taki sam format daje <input type="date">)
+function format(d) {
+  return d.toLocaleDateString("sv-SE");
+}
+ 
+function cwiczeniaDnia(data) {
+  return treningi.filter(t => t.data === data);
+}
+ 
+function opisCwiczenia(t) {
+  return `${t.cwiczenie}: ${t.serie} × ${t.powt}` + (t.ciezar ? ` @ ${t.ciezar} kg` : "");
+}
+ 
+// Ładny wiersz: ikona + nazwa + serie/powtórzenia pod spodem
+function kartaCwiczenia(t) {
+  const box = document.createElement("div");
+  box.className = "opis";
+  const tekst = document.createElement("div");
+  const b = document.createElement("b");
+  b.textContent = t.cwiczenie;
+  const s = document.createElement("small");
+  s.textContent = `${t.serie} serie × ${t.powt} powt.` + (t.ciezar ? ` · ${t.ciezar} kg` : "");
+  tekst.append(b, s);
+  box.append(ikonaCwiczenia(t.cwiczenie), tekst);
+  return box;
+}
+ 
+// =====================================================
+// ZAKŁADKI
+// =====================================================
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab, nav button").forEach(el => el.classList.remove("active"));
+    document.getElementById(btn.dataset.tab).classList.add("active");
+    btn.classList.add("active");
+    if (btn.dataset.tab === "tab-kalendarz") rysujKalendarz();
+  });
+});
+ 
+// =====================================================
+// ZAKŁADKA TRENING
+// =====================================================
+const poleData = document.getElementById("data");
+const formularz = document.getElementById("formularz");
+const lista = document.getElementById("lista");
+const ocenaDiv = document.getElementById("ocena");
+ 
+poleData.value = format(new Date());
+poleData.addEventListener("change", odswiezTrening);
+ 
+formularz.addEventListener("submit", e => {
+  e.preventDefault();
+  treningi.push({
+    id: Date.now(),
+    data: poleData.value,
+    cwiczenie: document.getElementById("cwiczenie").value.trim(),
+    serie: Number(document.getElementById("serie").value),
+    powt: Number(document.getElementById("powt").value),
+    ciezar: Number(document.getElementById("ciezar").value) || 0,
+  });
+  zapisz();
+  formularz.reset();
+  odswiezTrening();
+});
+ 
+// =====================================================
+// PODPOWIEDZI ĆWICZEŃ
+// Przy każdej literze filtrujemy listę CWICZENIA i pokazujemy pasujące.
+// =====================================================
+const poleCw = document.getElementById("cwiczenie");
+const podpowiedzi = document.getElementById("podpowiedzi");
+ 
+// Usuwa polskie znaki, żeby "wyciskanie zolnierskie" też znalazło "żołnierskie"
+function bezOgonkow(s) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
+}
+ 
+poleCw.addEventListener("input", pokazPodpowiedzi);
+poleCw.addEventListener("focus", pokazPodpowiedzi);
+// Chowamy listę po kliknięciu gdzie indziej (z małym opóźnieniem, żeby kliknięcie w podpowiedź zdążyło zadziałać)
+poleCw.addEventListener("blur", () => setTimeout(() => (podpowiedzi.innerHTML = ""), 150));
+ 
+// Szukamy na dwa sposoby:
+// 1) po nazwie ćwiczenia (np. "wiosł"),
+// 2) po partii albo mięśniu (np. "triceps", "klata", "tylny bark").
+// Najpierw pokazujemy trafienia po nazwie, potem po mięśniu.
+function pokazPodpowiedzi() {
+  const szukane = bezOgonkow(poleCw.value.trim());
+  podpowiedzi.innerHTML = "";
+  if (!szukane) return;
+ 
+  const poNazwie = CWICZENIA.filter(c => bezOgonkow(c.nazwa).includes(szukane));
+  const poMiesniu = CWICZENIA.filter(c => {
+    if (poNazwie.includes(c)) return false;
+    const tagi = bezOgonkow(tagiCwiczenia(c));
+    // słowo w tagach zaczyna się od wpisanego tekstu ("tric" -> "triceps")
+    // albo cały wpisany tekst pasuje ("tylny bark")
+    return tagi.split(" ").some(slowo => slowo.startsWith(szukane)) || tagi.includes(szukane);
+  });
+ 
+  // Przy wyszukiwaniu po mięśniu pokazujemy wszystkie (lista się przewija)
+  const wyniki = poMiesniu.length ? [...poNazwie, ...poMiesniu] : poNazwie.slice(0, 8);
+ 
+  // Nic nie pasuje? Proponujemy dodanie własnego ćwiczenia o tej nazwie
+  if (wyniki.length === 0) {
+    const li = document.createElement("li");
+    li.className = "dodaj-wlasne";
+    li.textContent = `➕ Dodaj „${poleCw.value.trim()}” jako własne ćwiczenie`;
+    li.addEventListener("mousedown", () => otworzWlasne(poleCw.value.trim()));
+    podpowiedzi.appendChild(li);
+    return;
+  }
+ 
+  wyniki.forEach(c => {
+    const li = document.createElement("li");
+    const nazwa = document.createElement("span");
+    nazwa.textContent = c.nazwa;
+    // Po prawej: główne mięśnie (np. "Klatka górna") zamiast samej partii
+    const miesnie = document.createElement("small");
+    miesnie.textContent = c.glowne.map(m => MIESNIE[m].nazwa).join(", ");
+    li.append(ikonaCwiczenia(c.nazwa), nazwa, miesnie);
+    li.addEventListener("mousedown", () => {
+      poleCw.value = c.nazwa;
+      podpowiedzi.innerHTML = "";
+      document.getElementById("serie").focus();
+    });
+    podpowiedzi.appendChild(li);
+  });
+}
+ 
+// Nazwy ćwiczeń z danego dnia (sylwetka sama sprawdza, jakie mięśnie pracowały)
+function nazwyDnia(data) {
+  return cwiczeniaDnia(data).map(t => t.cwiczenie);
+}
+ 
+function odswiezTrening() {
+  rysujCialo(document.getElementById("cialo"), nazwyDnia(poleData.value));
+  pokazListe();
+  pokazOcene();
+  pokazZegarek();
+}
+ 
+function pokazListe() {
+  const dzis = cwiczeniaDnia(poleData.value);
+  lista.innerHTML = "";
+ 
+  if (dzis.length === 0) {
+    lista.innerHTML = "<li>Brak ćwiczeń tego dnia</li>";
+    return;
+  }
+ 
+  dzis.forEach(t => {
+    const li = document.createElement("li");
+    const opis = kartaCwiczenia(t);
+ 
+    const usun = document.createElement("button");
+    usun.textContent = "✕";
+    usun.addEventListener("click", () => {
+      treningi = treningi.filter(x => x.id !== t.id);
+      zapisz();
+      odswiezTrening();
+    });
+ 
+    li.append(opis, usun);
+    lista.appendChild(li);
+  });
+}
+ 
+// 5 klikalnych gwiazdek. Kliknięcie tej samej oceny drugi raz ją usuwa.
+function pokazOcene() {
+  const data = poleData.value;
+  const aktualna = oceny[data] || 0;
+  ocenaDiv.innerHTML = "";
+ 
+  for (let i = 1; i <= 5; i++) {
+    const g = document.createElement("button");
+    g.textContent = "★";
+    if (i <= aktualna) g.classList.add("wlaczona");
+    g.addEventListener("click", () => {
+      if (oceny[data] === i) delete oceny[data];
+      else oceny[data] = i;
+      zapisz();
+      pokazOcene();
+    });
+    ocenaDiv.appendChild(g);
+  }
+}
+ 
+// =====================================================
+// ZAKŁADKA KALENDARZ
+// =====================================================
+let widokRok = new Date().getFullYear();
+let widokMiesiac = new Date().getMonth(); // 0 = styczeń
+let wybranyDzien = null;
+ 
+document.getElementById("poprzedni").addEventListener("click", () => zmienMiesiac(-1));
+document.getElementById("nastepny").addEventListener("click", () => zmienMiesiac(1));
+ 
+function zmienMiesiac(o) {
+  widokMiesiac += o;
+  if (widokMiesiac < 0) { widokMiesiac = 11; widokRok--; }
+  if (widokMiesiac > 11) { widokMiesiac = 0; widokRok++; }
+  wybranyDzien = null;
+  rysujKalendarz();
+}
+ 
+function rysujKalendarz() {
+  const siatka = document.getElementById("siatka");
+  siatka.innerHTML = "";
+ 
+  const pierwszy = new Date(widokRok, widokMiesiac, 1);
+  const ileDni = new Date(widokRok, widokMiesiac + 1, 0).getDate();
+  // getDay(): 0 = niedziela. Przesuwamy, żeby tydzień zaczynał się od poniedziałku.
+  const przesuniecie = (pierwszy.getDay() + 6) % 7;
+ 
+  document.getElementById("nazwa-miesiaca").textContent =
+    pierwszy.toLocaleDateString("pl-PL", { month: "long", year: "numeric" });
+ 
+  // Puste kratki przed 1. dniem miesiąca
+  for (let i = 0; i < przesuniecie; i++) {
+    const pusty = document.createElement("div");
+    pusty.className = "dzien pusty";
+    siatka.appendChild(pusty);
+  }
+ 
+  const dzisiaj = format(new Date());
+  let dniTreningowe = 0;
+ 
+  for (let d = 1; d <= ileDni; d++) {
+    const data = format(new Date(widokRok, widokMiesiac, d));
+    const btn = document.createElement("button");
+    btn.className = "dzien";
+    btn.textContent = d;
+ 
+    if (dzienTreningowy(data)) {
+      btn.classList.add("trening");
+      dniTreningowe++;
+    }
+    if (oceny[data] || zegarek[data]) {
+      const s = document.createElement("small");
+      s.textContent = (oceny[data] ? "★" + oceny[data] : "") + (zegarek[data] ? "⌚" : "");
+      btn.appendChild(s);
+    }
+    if (data === dzisiaj) btn.classList.add("dzisiaj");
+    if (data === wybranyDzien) btn.classList.add("wybrany");
+ 
+    btn.addEventListener("click", () => {
+      wybranyDzien = data;
+      rysujKalendarz();
+    });
+    siatka.appendChild(btn);
+  }
+ 
+  document.getElementById("podsumowanie").textContent =
+    `Treningi w tym miesiącu: ${dniTreningowe}`;
+ 
+  pokazSzczegoly();
+  if (tydzienOtwarty) pokazTydzien();
+}
+ 
+function pokazSzczegoly() {
+  const box = document.getElementById("szczegoly");
+  box.innerHTML = "";
+  if (!wybranyDzien) return;
+ 
+  const tytul = document.createElement("h2");
+  tytul.textContent = new Date(wybranyDzien).toLocaleDateString("pl-PL", {
+    weekday: "long", day: "numeric", month: "long",
+  });
+  box.appendChild(tytul);
+ 
+  if (oceny[wybranyDzien]) {
+    const o = document.createElement("p");
+    o.className = "gwiazdki mala";
+    o.textContent = "★".repeat(oceny[wybranyDzien]) + "☆".repeat(5 - oceny[wybranyDzien]);
+    box.appendChild(o);
+  }
+ 
+  if (zegarek[wybranyDzien]) box.appendChild(kafelkiZegarka(zegarek[wybranyDzien]));
+ 
+  if (cwiczeniaDnia(wybranyDzien).length > 0) {
+    const c = document.createElement("div");
+    c.className = "cialo";
+    rysujCialo(c, nazwyDnia(wybranyDzien));
+    box.appendChild(c);
+  }
+ 
+  const ul = document.createElement("ul");
+  const cw = cwiczeniaDnia(wybranyDzien);
+  if (cw.length === 0) {
+    ul.innerHTML = zegarek[wybranyDzien] ? "<li>Brak zapisanych ćwiczeń</li>" : "<li>Brak treningu</li>";
+  } else {
+    cw.forEach(t => {
+      const li = document.createElement("li");
+      li.appendChild(kartaCwiczenia(t));
+      ul.appendChild(li);
+    });
+  }
+  box.appendChild(ul);
+ 
+  // Przycisk: przejdź do tego dnia w zakładce Trening (żeby coś dopisać albo ocenić)
+  const edytuj = document.createElement("button");
+  edytuj.textContent = "Edytuj ten dzień";
+  edytuj.className = "dzien";
+  edytuj.style.cssText = "aspect-ratio:auto;width:100%;padding:14px;margin-top:8px;";
+  edytuj.addEventListener("click", () => {
+    poleData.value = wybranyDzien;
+    odswiezTrening();
+    document.querySelector('nav button[data-tab="tab-trening"]').click();
+  });
+  box.appendChild(edytuj);
+}
+ 
+// =====================================================
+// PODSUMOWANIE TYGODNIA
+// Tydzień (pon–nd) wybranego dnia, a jak nic nie wybrano – bieżący.
+// =====================================================
+let tydzienOtwarty = false;
+ 
+document.getElementById("podsumuj").addEventListener("click", () => {
+  tydzienOtwarty = !tydzienOtwarty;
+  pokazTydzien();
+});
+ 
+// Zwraca 7 dat (RRRR-MM-DD) od poniedziałku do niedzieli
+function dniTygodnia(data) {
+  const d = new Date(data + "T12:00");        // południe, żeby nie przeskoczyć dnia przez strefę czasową
+  d.setDate(d.getDate() - (d.getDay() + 6) % 7); // cofamy do poniedziałku
+  const dni = [];
+  for (let i = 0; i < 7; i++) {
+    dni.push(format(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return dni;
+}
+ 
+function pokazTydzien() {
+  const box = document.getElementById("tydzien");
+  const btn = document.getElementById("podsumuj");
+  box.innerHTML = "";
+  btn.textContent = tydzienOtwarty ? "✕ Zamknij podsumowanie" : "📊 Podsumuj tydzień";
+  if (!tydzienOtwarty) return;
+ 
+  const dni = dniTygodnia(wybranyDzien || format(new Date()));
+  const cw = treningi.filter(t => dni.includes(t.data));
+  const dniZTreningiem = dni.filter(dzienTreningowy).length;
+  const serieRazem = cw.reduce((suma, t) => suma + t.serie, 0);
+ 
+  // Ile serii dostał każdy mięsień (liczymy tylko mięśnie główne ćwiczenia)
+  const serieMiesni = {};
+  cw.forEach(t => {
+    const c = znajdzCwiczenie(t.cwiczenie);
+    if (!c) return;
+    c.glowne.forEach(m => (serieMiesni[m] = (serieMiesni[m] || 0) + t.serie));
+  });
+  delete serieMiesni.serce; // cardio pokazujemy na sylwetce, ale nie w rankingu
+  const ranking = Object.entries(serieMiesni).sort((a, b) => b[1] - a[1]);
+  const max = ranking.length ? ranking[0][1] : 1;
+ 
+  const opcje = { day: "numeric", month: "short" };
+  const od = new Date(dni[0] + "T12:00").toLocaleDateString("pl-PL", opcje);
+  const doo = new Date(dni[6] + "T12:00").toLocaleDateString("pl-PL", opcje);
+ 
+  box.innerHTML = `
+    <h2>Tydzień ${od} – ${doo}</h2>
+    <div class="kafelki">
+      <div><b>${dniZTreningiem}</b><small>treningi</small></div>
+      <div><b>${cw.length}</b><small>ćwiczenia</small></div>
+      <div><b>${serieRazem}</b><small>serie</small></div>
+    </div>
+    <p class="pominiete">Kliknij dzień w kalendarzu, żeby podsumować inny tydzień.</p>`;
+ 
+  // Dane z zegarka za cały tydzień (tylko jeśli są)
+  const zt = zegarekTygodnia(dni);
+  if (zt.dni > 0) {
+    const k = document.createElement("div");
+    k.className = "kafelki zegarek-kafelki";
+    k.innerHTML = `
+      <div><b>${zt.kcal.toLocaleString("pl-PL")}</b><small>kcal</small></div>
+      <div><b>${zt.min}</b><small>minut</small></div>
+      <div><b>${zt.hr || "–"}</b><small>śr. tętno</small></div>`;
+    box.appendChild(k);
+  }
+ 
+  box.appendChild(postepTygodnia(dni, cw));
+ 
+  // Kropki pon–nd: zielona = był trening
+  const kropki = document.createElement("div");
+  kropki.className = "kropki";
+  ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"].forEach((nazwa, i) => {
+    const k = document.createElement("span");
+    if (dzienTreningowy(dni[i])) k.className = "byl";
+    k.textContent = nazwa;
+    kropki.appendChild(k);
+  });
+  box.appendChild(kropki);
+ 
+  const cialo = document.createElement("div");
+  cialo.className = "cialo";
+  rysujCialo(cialo, cw.map(t => t.cwiczenie));
+  box.appendChild(cialo);
+ 
+  if (ranking.length) {
+    const h = document.createElement("h2");
+    h.textContent = "Serie na mięsień";
+    box.appendChild(h);
+    ranking.forEach(([id, serie]) => {
+      const wiersz = document.createElement("div");
+      wiersz.className = "pasek";
+      const kolor = PARTIE[MIESNIE[id].partia].kolor;
+      wiersz.innerHTML = `
+        <span>${MIESNIE[id].nazwa}</span>
+        <div><i style="width:${(serie / max) * 100}%;background:${kolor}"></i></div>
+        <b>${serie}</b>`;
+      box.appendChild(wiersz);
+    });
+ 
+    // Mięśnie, które w ogóle nie pracowały (ani jako główne, ani pomocnicze)
+    const pomocnicze = miesnieCwiczen(cw.map(t => t.cwiczenie)).dodatkowe;
+    const pominiete = Object.keys(MIESNIE)
+      .filter(id => id !== "serce" && !serieMiesni[id] && !pomocnicze.includes(id))
+      .map(id => MIESNIE[id].nazwa);
+    if (pominiete.length) {
+      const p = document.createElement("p");
+      p.className = "pominiete";
+      p.textContent = "Nietrenowane w tym tygodniu: " + pominiete.join(", ");
+      box.appendChild(p);
+    }
+  }
+}
+ 
+// =====================================================
+// POSTĘP WZGLĘDEM POPRZEDNIEGO TYGODNIA
+// Tonaż = suma (serie × powtórzenia × kg) – ile łącznie "przerzuciłeś".
+// Rekordy = największy ciężar w każdym ćwiczeniu, porównany z tygodniem wcześniej.
+// =====================================================
+function tonaz(lista) {
+  return lista.reduce((suma, t) => suma + t.serie * t.powt * (t.ciezar || 0), 0);
+}
+ 
+// Największy ciężar dla każdego ćwiczenia: { "Przysiad ze sztangą": 100, ... }
+function maxCiezary(lista) {
+  const wynik = {};
+  lista.forEach(t => {
+    if (t.ciezar > 0) wynik[t.cwiczenie] = Math.max(wynik[t.cwiczenie] || 0, t.ciezar);
+  });
+  return wynik;
+}
+ 
+// Zielony plus / czerwony minus, np. "+5 kg (+12%)"
+// neutralnie = true -> bez kolorów (np. tętno: wyższe nie znaczy lepsze)
+function zmiana(teraz, przed, jednostka = "", neutralnie = false) {
+  const roznica = Math.round((teraz - przed) * 10) / 10;
+  const el = document.createElement("span");
+  el.className = "zmiana " + (roznica === 0 ? "zero" : neutralnie ? "neutral" : roznica > 0 ? "plus" : "minus");
+  let tekst = (roznica > 0 ? "+" : "") + roznica.toLocaleString("pl-PL") + jednostka;
+  if (przed > 0 && roznica !== 0) {
+    const proc = Math.round((roznica / przed) * 100);
+    tekst += ` (${proc > 0 ? "+" : ""}${proc}%)`;
+  }
+  el.textContent = roznica === 0 ? "bez zmian" : tekst;
+  return el;
+}
+ 
+function postepTygodnia(dni, cw) {
+  // Ta sama długość tygodnia, tylko 7 dni wcześniej
+  const poprzedni = dni.map(d => {
+    const x = new Date(d + "T12:00");
+    x.setDate(x.getDate() - 7);
+    return format(x);
+  });
+  const cwPrzed = treningi.filter(t => poprzedni.includes(t.data));
+  const ztTeraz = zegarekTygodnia(dni);
+  const ztPrzed = zegarekTygodnia(poprzedni);
+ 
+  const box = document.createElement("div");
+  box.className = "postep";
+  const h = document.createElement("h2");
+  h.textContent = "Postęp vs poprzedni tydzień";
+  box.appendChild(h);
+ 
+  if (cwPrzed.length === 0 && ztPrzed.dni === 0) {
+    const p = document.createElement("p");
+    p.className = "pominiete";
+    p.textContent = "Brak treningów w poprzednim tygodniu – nie ma z czym porównać.";
+    box.appendChild(p);
+    return box;
+  }
+ 
+  // Wiersze ogólne: tonaż, serie, liczba treningów
+  const dniTren = lista => lista.filter(dzienTreningowy).length;
+  const serie = lista => lista.reduce((s, t) => s + t.serie, 0);
+  const wiersze = [
+    ["Podniesione kg (tonaż)", tonaz(cw), tonaz(cwPrzed), " kg"],
+    ["Serie", serie(cw), serie(cwPrzed), ""],
+    ["Treningi", dniTren(dni), dniTren(poprzedni), ""],
+  ];
+  // Wiersze z zegarka – tylko gdy w obu tygodniach są dane do porównania
+  if (ztTeraz.dni > 0 && ztPrzed.dni > 0) {
+    wiersze.push(
+      ["⌚ Spalone kcal", ztTeraz.kcal, ztPrzed.kcal, " kcal"],
+      ["⌚ Czas treningów", ztTeraz.min, ztPrzed.min, " min"],
+    );
+    if (ztTeraz.hr && ztPrzed.hr) wiersze.push(["⌚ Średnie tętno", ztTeraz.hr, ztPrzed.hr, " bpm", true]);
+  }
+  wiersze.forEach(([nazwa, teraz, przed, j, neutralnie]) => {
+    const w = document.createElement("div");
+    w.className = "wiersz-postep";
+    w.innerHTML = `<span>${nazwa}</span><b>${teraz.toLocaleString("pl-PL")}${j}</b>`;
+    w.appendChild(zmiana(teraz, przed, j, neutralnie));
+    box.appendChild(w);
+  });
+ 
+  // Rekordy ciężaru w ćwiczeniach robionych w obu tygodniach
+  const teraz = maxCiezary(cw);
+  const przed = maxCiezary(cwPrzed);
+  const wspolne = Object.keys(teraz).filter(n => przed[n]);
+  if (wspolne.length) {
+    const h3 = document.createElement("h2");
+    h3.textContent = "Maks. ciężar w ćwiczeniach";
+    box.appendChild(h3);
+    // Najpierw największe skoki w górę
+    wspolne.sort((a, b) => (teraz[b] - przed[b]) - (teraz[a] - przed[a]));
+    wspolne.forEach(n => {
+      const w = document.createElement("div");
+      w.className = "wiersz-postep";
+      const nazwa = document.createElement("span");
+      nazwa.textContent = n;
+      const kg = document.createElement("b");
+      kg.textContent = `${przed[n]} → ${teraz[n]} kg`;
+      w.append(nazwa, kg, zmiana(teraz[n], przed[n], " kg"));
+      box.appendChild(w);
+    });
+  }
+  return box;
+}
+ 
+// =====================================================
+// DANE Z APPLE WATCH
+// Skrót na iPhonie otwiera stronę z linkiem typu:
+//   index.html?data=2026-11-30&kcal=450&hr=132&hrmax=168&min=62
+// Odczytujemy te liczby, zapisujemy pod daną datą i czyścimy adres.
+// =====================================================
+const POLA_ZEGARKA = [
+  // klucz, podpis, jednostka
+  ["kcal", "Spalone", "kcal"],
+  ["min", "Czas", "min"],
+  ["hr", "Śr. tętno", "bpm"],
+  ["hrmax", "Maks. tętno", "bpm"],
+];
+ 
+// "450,7" albo "450.7" -> 451. Pusty / dziwny tekst -> null
+function liczba(tekst) {
+  if (tekst == null || tekst === "") return null;
+  const n = parseFloat(String(tekst).replace(",", ".").replace(/[^\d.]/g, ""));
+  return isFinite(n) && n > 0 ? Math.round(n) : null;
+}
+ 
+// Sumy i średnie z zegarka dla listy dat (tydzień)
+function zegarekTygodnia(dni) {
+  const wpisy = dni.map(d => zegarek[d]).filter(Boolean);
+  const ztetnem = wpisy.filter(z => z.hr);
+  return {
+    dni: wpisy.length,
+    kcal: wpisy.reduce((s, z) => s + (z.kcal || 0), 0),
+    min: wpisy.reduce((s, z) => s + (z.min || 0), 0),
+    hr: ztetnem.length ? Math.round(ztetnem.reduce((s, z) => s + z.hr, 0) / ztetnem.length) : 0,
+  };
+}
+ 
+// 4 kafelki: kcal, minuty, średnie i maks. tętno
+function kafelkiZegarka(z) {
+  const box = document.createElement("div");
+  box.className = "kafelki zegarek-kafelki cztery";
+  POLA_ZEGARKA.forEach(([klucz, podpis, jedn]) => {
+    const d = document.createElement("div");
+    const b = document.createElement("b");
+    b.textContent = z[klucz] ? z[klucz].toLocaleString("pl-PL") : "–";
+    const s = document.createElement("small");
+    s.textContent = `${podpis} (${jedn})`;
+    d.append(b, s);
+    box.appendChild(d);
+  });
+  return box;
+}
+ 
+// Sekcja „Apple Watch” w zakładce Trening: kafelki + ręczna edycja
+const zegarekDiv = document.getElementById("zegarek");
+let edycjaZegarka = false;
+ 
+function pokazZegarek() {
+  const data = poleData.value;
+  const z = zegarek[data];
+  zegarekDiv.innerHTML = "";
+ 
+  if (!edycjaZegarka) {
+    if (z) zegarekDiv.appendChild(kafelkiZegarka(z));
+    const btn = document.createElement("button");
+    btn.className = "link";
+    btn.textContent = z ? "✏️ Popraw dane z zegarka" : "⌚ Wpisz dane z zegarka ręcznie";
+    btn.addEventListener("click", () => { edycjaZegarka = true; pokazZegarek(); });
+    zegarekDiv.appendChild(btn);
+    return;
+  }
+ 
+  // Formularz ręcznego wpisu (zapasowy sposób, gdy skrót nie zadziała)
+  const form = document.createElement("div");
+  form.className = "zegarek-form";
+  POLA_ZEGARKA.forEach(([klucz, podpis, jedn]) => {
+    const label = document.createElement("label");
+    label.textContent = `${podpis} (${jedn})`;
+    const input = document.createElement("input");
+    input.type = "number";
+    input.inputMode = "numeric";
+    input.min = "0";
+    input.dataset.klucz = klucz;
+    if (z && z[klucz]) input.value = z[klucz];
+    label.appendChild(input);
+    form.appendChild(label);
+  });
+ 
+  const przyciski = document.createElement("div");
+  przyciski.className = "przyciski";
+  const anuluj = document.createElement("button");
+  anuluj.className = "drugi";
+  anuluj.textContent = z ? "Usuń" : "Anuluj";
+  anuluj.addEventListener("click", () => {
+    if (z) { delete zegarek[data]; zapisz(); }
+    edycjaZegarka = false;
+    pokazZegarek();
+  });
+  const ok = document.createElement("button");
+  ok.className = "przycisk";
+  ok.textContent = "Zapisz";
+  ok.addEventListener("click", () => {
+    const nowe = {};
+    form.querySelectorAll("input").forEach(i => {
+      const n = liczba(i.value);
+      if (n) nowe[i.dataset.klucz] = n;
+    });
+    if (Object.keys(nowe).length) zegarek[data] = nowe;
+    else delete zegarek[data];
+    zapisz();
+    edycjaZegarka = false;
+    pokazZegarek();
+  });
+  przyciski.append(anuluj, ok);
+  form.appendChild(przyciski);
+  zegarekDiv.appendChild(form);
+}
+ 
+poleData.addEventListener("change", () => { edycjaZegarka = false; pokazZegarek(); });
+ 
+// Krótki komunikat na górze ekranu, znika sam po kilku sekundach
+function komunikat(tekst) {
+  const el = document.createElement("div");
+  el.className = "komunikat";
+  el.textContent = tekst;
+  document.body.appendChild(el);
+  setTimeout(() => el.classList.add("znika"), 4000);
+  setTimeout(() => el.remove(), 4600);
+}
+ 
+function importZLinku() {
+  const p = new URLSearchParams(location.search);
+  const nowe = {};
+  POLA_ZEGARKA.forEach(([klucz]) => {
+    const n = liczba(p.get(klucz));
+    if (n) nowe[klucz] = n;
+  });
+  if (!Object.keys(nowe).length) return; // zwykłe otwarcie strony – nic nie robimy
+ 
+  // Data z linku (RRRR-MM-DD); jak jej nie ma albo jest zła – dzisiaj
+  let data = p.get("data") || "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) data = format(new Date());
+ 
+  const bylo = !!zegarek[data];
+  zegarek[data] = { ...zegarek[data], ...nowe };
+  zapisz();
+ 
+  // Czyścimy adres, żeby odświeżenie strony nie importowało drugi raz
+  history.replaceState(null, "", location.pathname);
+ 
+  poleData.value = data;
+  const dzien = new Date(data + "T12:00").toLocaleDateString("pl-PL", { day: "numeric", month: "long" });
+  komunikat(`⌚ ${bylo ? "Zaktualizowano" : "Zapisano"} dane z zegarka (${dzien})`);
+}
+ 
+// Start
+importZLinku();
+odswiezTrening();
+ 

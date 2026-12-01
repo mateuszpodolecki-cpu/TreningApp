@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trening</title>
+  <!-- Ikona i ustawienia do „Dodaj do ekranu początkowego” -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="ikona-180.png">
+  <link rel="icon" href="ikona-192.png">
+  <meta name="theme-color" content="#111111">
+  <link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+  <main>
+    <!-- ===== ZAKŁADKA TRENING ===== -->
+    <section id="tab-trening" class="tab active">
+      <h1>Trening</h1>
+ 
+      <input type="date" id="data">
+ 
+      <form id="formularz">
+        <div class="podpowiedzi-box">
+          <input id="cwiczenie" placeholder="Zacznij pisać, np. przys…" autocomplete="off" required>
+          <ul id="podpowiedzi"></ul>
+        </div>
+        <div class="rzad">
+          <input id="serie" type="number" placeholder="Serie" min="1" required>
+          <input id="powt" type="number" placeholder="Powt." min="1" required>
+          <input id="ciezar" type="number" placeholder="kg" step="0.5" min="0">
+        </div>
+        <button type="submit">Dodaj</button>
+      </form>
+ 
+      <button id="moje-cwiczenia" class="link">⚙️ Moje ćwiczenia</button>
+ 
+      <!-- Własne ćwiczenia: lista + formularz dodawania/edycji -->
+      <div id="wlasne" hidden>
+        <h2 id="wlasne-lista-tytul">Twoje ćwiczenia</h2>
+        <ul id="wlasne-lista"></ul>
+ 
+        <h2 id="wlasne-tytul">Nowe ćwiczenie</h2>
+        <input id="wlasne-nazwa" placeholder="Nazwa, np. Wyciskanie na maszynie Hammer">
+        <p class="wskazowka">Klikaj mięśnie (na liście albo na sylwetce):
+          1× = <b>główny</b>, 2× = <span class="slaba">pomocniczy</span>, 3× = wyłącz.</p>
+        <div id="wlasne-miesnie"></div>
+        <div id="wlasne-podglad" class="cialo"></div>
+        <p id="wlasne-blad" class="blad"></p>
+        <div class="przyciski">
+          <button id="wlasne-anuluj" class="drugi">Anuluj</button>
+          <button id="wlasne-zapisz" class="przycisk">Zapisz</button>
+        </div>
+      </div>
+ 
+      <h2>Trenowane partie</h2>
+      <div id="cialo" class="cialo"></div>
+ 
+      <h2>Ocena treningu</h2>
+      <div id="ocena" class="gwiazdki"></div>
+ 
+      <h2>⌚ Apple Watch</h2>
+      <div id="zegarek"></div>
+ 
+      <h2>Ćwiczenia tego dnia</h2>
+      <ul id="lista"></ul>
+    </section>
+ 
+    <!-- ===== ZAKŁADKA KALENDARZ ===== -->
+    <section id="tab-kalendarz" class="tab">
+      <div class="naglowek-miesiaca">
+        <button id="poprzedni">‹</button>
+        <h1 id="nazwa-miesiaca"></h1>
+        <button id="nastepny">›</button>
+      </div>
+ 
+      <p id="podsumowanie"></p>
+ 
+      <div class="dni-tygodnia">
+        <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>So</span><span>Nd</span>
+      </div>
+      <div id="siatka"></div>
+ 
+      <button id="podsumuj" class="przycisk">📊 Podsumuj tydzień</button>
+      <div id="tydzien"></div>
+ 
+      <div id="szczegoly"></div>
+    </section>
+  </main>
+ 
+  <nav>
+    <button data-tab="tab-trening" class="active">🏋️ Trening</button>
+    <button data-tab="tab-kalendarz">📅 Kalendarz</button>
+  </nav>
+ 
+  <script src="cwiczenia.js?v=12"></script>
+  <script src="cialo.js?v=12"></script>
+  <script src="app.js?v=12"></script>
+  <script src="wlasne.js?v=12"></script>
+</body>
+</html>
+ 

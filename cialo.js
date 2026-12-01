@@ -1,0 +1,114 @@
+// Sylwetka człowieka (przód + tył) jako SVG.
+// Każdy mięsień to osobny kształt z data-miesien (id z MIESNIE w cwiczenia.js).
+// Rysujemy tylko LEWĄ połowę ciała, a prawą robimy lustrzanym odbiciem.
+// rysujCialo() podświetla mięśnie z ćwiczeń danego dnia:
+//   główne -> pełny kolor + pulsowanie, pomocnicze -> słabszy kolor.
+ 
+// Odbicie lustrzane względem środka postaci (x = 50)
+function lustro(ksztalty) {
+  return `${ksztalty}<g transform="matrix(-1 0 0 1 100 0)">${ksztalty}</g>`;
+}
+ 
+// Szary kontur ciała (pod mięśniami)
+const KONTUR = lustro(`
+  <path class="neutral" d="M50 26 L45 27 L44 33 Q36 35 30 37 Q20 39 18 49 L17 62 Q16 74 17 82
+    L13 104 L11 118 Q10 126 13 130 Q17 131 18 126 L19 117 L25 92 L28 76 L29 64
+    L31 74 Q33 86 33 96 Q31 108 32 124 L33 150 L34 166 Q33 176 34 186 L35 206
+    L33 215 Q38 218 46 215 L45 206 L47 186 Q48 176 47 168 L48 140 L49 122 L50 120 Z"/>
+`);
+ 
+const GLOWA = `
+  <ellipse cx="50" cy="15" rx="9" ry="11" class="neutral"/>`;
+ 
+const PRZOD = `
+  ${KONTUR}${GLOWA}
+  ${lustro(`
+    <path data-miesien="kaptur" d="M45 28 L45 34 L35 37 Q40 31 45 28 Z"/>
+    <path data-miesien="bark_b" d="M35 36.5 Q22 37 19.5 46 L19.5 56 Q23 54 26 52 Q26 43 35 36.5 Z"/>
+    <path data-miesien="bark_p" d="M38 37.5 Q30 38 27.5 43 Q26 48 27 53 L29 56 Q31 48 34 43 Q35 40 38 37.5 Z"/>
+    <path data-miesien="kl_g" d="M49.5 38.5 L38.5 38 Q35 40 34 43.5 L49.5 46 Z"/>
+    <path data-miesien="kl_s" d="M34 43.5 L49.5 46 L49.5 53 L33.5 51.5 Q32.5 47 34 43.5 Z"/>
+    <path data-miesien="kl_d" d="M33.5 51.5 L49.5 53 L49.5 58.5 Q44 62 38.5 60.5 Q34.5 57.5 33.5 51.5 Z"/>
+    <path data-miesien="biceps" d="M22 57 Q19 65 20 73 Q21.5 79.5 24.5 79.5 Q28 73 28.5 64 Q28 58 25 56 Z"/>
+    <path data-miesien="przedr" d="M19.5 83 Q15.5 92 14 104 Q13.5 112 15 116 L18 116 Q21 104 24 93 Q25.5 86 23.5 82.5 Z"/>
+    <path data-miesien="skosne" d="M34.5 61 Q38 62.5 41.5 63.5 L41.5 92 Q38 95.5 35.5 98 Q33.5 90 33.5 80 Q33.5 68 34.5 61 Z"/>
+    <rect data-miesien="brzuch" x="42.5" y="62"   width="7" height="8" rx="2"/>
+    <rect data-miesien="brzuch" x="42.5" y="71"   width="7" height="8" rx="2"/>
+    <rect data-miesien="brzuch" x="42.5" y="80"   width="7" height="8" rx="2"/>
+    <path data-miesien="brzuch" d="M42.5 89 L49.5 89 L49.5 101 Q45 99 42.5 95 Z"/>
+    <path data-miesien="odw" d="M33.5 100 Q32.5 106 33 113 L36.5 109 Q36 104 36.5 99 Z"/>
+    <path data-miesien="czworo" d="M37 104 Q33 116 33.5 140 Q34.5 157 40.5 164.5 L43.5 160 Q46.5 140 45.5 118 Q43 108 37 104 Z"/>
+    <path data-miesien="czworo" d="M45.5 143 Q48.5 150 47.5 159 Q45 165 42 163 Q44.5 154 45.5 143 Z"/>
+    <path data-miesien="przyw" d="M45 112 L49 119 L48.5 136 Q47 140 46 140 Q46.5 125 45 112 Z"/>
+    <path data-miesien="lydki" d="M36 174 Q34 187 36.5 201 L39.5 201 Q40.5 187 39 174 Z"/>
+    <path data-miesien="lydki" d="M45 175 Q47.5 186 46 200 L43.5 200 Q42 188 45 175 Z"/>
+  `)}
+  <!-- serce: świeci przy cardio -->
+  <path data-miesien="serce" class="serce" d="M55 47 c0-3 4-4 5-1 c1-3 5-2 5 1 c0 3-5 6-5 7 c0-1-5-4-5-7z"/>
+`;
+ 
+const TYL = `
+  ${KONTUR}${GLOWA}
+  ${lustro(`
+    <path data-miesien="kaptur" d="M50 26.5 L45 27.5 Q43.5 33.5 35 37 Q39 40 41 45 L50 72 Z"/>
+    <path data-miesien="bark_b" d="M35 36.5 Q22 37 19.5 46 L19.5 56 Q23 54 26 52 Q26 43 35 36.5 Z"/>
+    <path data-miesien="bark_t" d="M35.5 37.5 Q28 39 26.5 45 L28 54 Q31 46 38 41 Z"/>
+    <path data-miesien="srodek" d="M38.5 42 Q33.5 45.5 33.5 51.5 Q38.5 55.5 44.5 58 L41 47 Z"/>
+    <path data-miesien="najsz" d="M33.5 53.5 Q38.5 57.5 45 60.5 L47 70 Q45.5 82 44 93 Q38.5 89 36 79 Q33 66 33.5 53.5 Z"/>
+    <path data-miesien="prost" d="M47.5 73 L49.5 74 L49.5 99 L45 99 Q45.5 86 47.5 73 Z"/>
+    <path data-miesien="triceps" d="M22 56 Q18.5 64 19 73 Q20.5 80 24.5 80 Q28 72 28.5 62 Q27.5 56 25 54 Z"/>
+    <path data-miesien="przedr" d="M19.5 83 Q15.5 92 14 104 Q13.5 112 15 116 L18 116 Q21 104 24 93 Q25.5 86 23.5 82.5 Z"/>
+    <path data-miesien="odw" d="M34 96.5 Q38.5 94.5 44 97 L42.5 102.5 Q37.5 101.5 33.5 104 Z"/>
+    <path data-miesien="posl" d="M33.5 105 Q32 116 36 122 Q43 126 49.5 121.5 L49.5 102 Q41.5 100.5 33.5 105 Z"/>
+    <path data-miesien="dwug" d="M34 126 Q33 143 37 159 L41 165 L44 160 Q46.5 141 46 126.5 Q40 124 34 126 Z"/>
+    <path data-miesien="przyw" d="M46.5 126 L49 128 L48.5 146 Q47.5 149 46.5 149 Q47.5 137 46.5 126 Z"/>
+    <path data-miesien="lydki" d="M36.5 171 Q33 184 36.5 196 Q39.5 201 41 196 L41 171 Q39 169 36.5 171 Z"/>
+    <path data-miesien="lydki" d="M42 171 L42 196 Q44 201 46 196 Q48.5 184 45.5 171 Q44 169 42 171 Z"/>
+  `)}
+`;
+ 
+const SYLWETKA = `
+<svg viewBox="0 0 220 230" class="cialo-svg">
+  <g transform="translate(5,0)">${PRZOD}</g>
+  <g transform="translate(115,0)">${TYL}</g>
+  <text x="55" y="228" class="podpis">PRZÓD</text>
+  <text x="165" y="228" class="podpis">TYŁ</text>
+</svg>`;
+ 
+// kontener: element HTML, nazwy: tablica nazw ćwiczeń z danego dnia
+function rysujCialo(kontener, nazwy) {
+  kontener.innerHTML = SYLWETKA;
+  const { glowne, dodatkowe } = miesnieCwiczen(nazwy);
+ 
+  kontener.querySelectorAll("[data-miesien]").forEach((el, i) => {
+    const id = el.dataset.miesien;
+    const kolor = PARTIE[MIESNIE[id].partia].kolor;
+    if (glowne.includes(id)) {
+      el.style.fill = kolor;
+      el.classList.add("aktywna");
+      el.style.animationDelay = (i * 0.03) + "s"; // efekt "fali"
+    } else if (dodatkowe.includes(id)) {
+      el.style.fill = kolor;
+      el.classList.add("pomocnicza");
+    }
+  });
+ 
+  // Legenda pod postacią: najpierw główne, potem pomocnicze (bledsze)
+  const legenda = document.createElement("div");
+  legenda.className = "legenda";
+  if (glowne.length === 0 && dodatkowe.length === 0) {
+    legenda.textContent = "Dodaj ćwiczenie, a zobaczysz trenowane mięśnie";
+  } else {
+    const dodaj = (id, klasa) => {
+      const m = MIESNIE[id];
+      const s = document.createElement("span");
+      if (klasa) s.className = klasa;
+      s.innerHTML = `<i style="background:${PARTIE[m.partia].kolor}"></i>${m.nazwa}`;
+      legenda.appendChild(s);
+    };
+    glowne.forEach(id => dodaj(id, ""));
+    dodatkowe.forEach(id => dodaj(id, "slaba"));
+  }
+  kontener.appendChild(legenda);
+}
+ 
