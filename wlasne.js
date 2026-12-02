@@ -58,15 +58,23 @@ function pokazWybor() {
     const grupa = document.createElement("div");
     grupa.className = "grupa";
     grupa.innerHTML = `<small>${PARTIE[partia].ikona} ${PARTIE[partia].nazwa}</small>`;
+    const chipy = document.createElement("div");
+    chipy.className = "chipy";
+    grupa.appendChild(chipy);
     Object.keys(MIESNIE).filter(id => MIESNIE[id].partia === partia).forEach(id => {
       const chip = document.createElement("button");
       chip.className = "chip";
       chip.textContent = MIESNIE[id].nazwa;
       const kolor = PARTIE[partia].kolor;
       if (wybor[id] === "g") { chip.classList.add("g"); chip.style.background = kolor; }
-      if (wybor[id] === "p") { chip.classList.add("p"); chip.style.borderColor = kolor; }
+      if (wybor[id] === "g") chip.style.borderColor = kolor;
+      if (wybor[id] === "p") {
+        chip.classList.add("p");
+        chip.style.borderColor = kolor;
+        chip.style.background = kolor + "33"; // ten sam kolor, ale przezroczysty
+      }
       chip.addEventListener("click", () => przelacz(id));
-      grupa.appendChild(chip);
+      chipy.appendChild(chip);
     });
     box.appendChild(grupa);
   });
@@ -124,7 +132,7 @@ function pokazListeWlasnych() {
     const b = document.createElement("b");
     b.textContent = w.nazwa;
     const s = document.createElement("small");
-    s.textContent = w.glowne.map(m => MIESNIE[m].nazwa).join(", ");
+    s.textContent = opisMiesni(w.glowne);
     tekst.append(b, s);
     opis.append(ikonaCwiczenia(w.nazwa), tekst);
  

@@ -205,10 +205,7 @@ resetSerii();
 const poleCw = document.getElementById("cwiczenie");
 const podpowiedzi = document.getElementById("podpowiedzi");
  
-// Usuwa polskie znaki, żeby "wyciskanie zolnierskie" też znalazło "żołnierskie"
-function bezOgonkow(s) {
-  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
-}
+// bezOgonkow(), szukajCwiczen() i szukajMiesni() są w szukaj.js
  
 poleCw.addEventListener("input", pokazPodpowiedzi);
 poleCw.addEventListener("input", pokazOstatnio);
@@ -216,33 +213,35 @@ poleCw.addEventListener("focus", pokazPodpowiedzi);
 // Chowamy listę po kliknięciu gdzie indziej (z małym opóźnieniem, żeby kliknięcie w podpowiedź zdążyło zadziałać)
 poleCw.addEventListener("blur", () => setTimeout(() => (podpowiedzi.innerHTML = ""), 150));
  
-// Szukamy na dwa sposoby:
-// 1) po nazwie ćwiczenia (np. "wiosł"),
-// 2) po partii albo mięśniu (np. "triceps", "klata", "tylny bark").
-// Najpierw pokazujemy trafienia po nazwie, potem po mięśniu.
+// Szukamy po nazwie, innych nazwach (też angielskich), mięśniach i słowach potocznych,
+// z tolerancją literówek i braku polskich znaków (szczegóły w szukaj.js).
+// Np. "dupa" -> pośladki, "ława" -> wyciskanie na ławce, "bicpes" -> biceps.
 function pokazPodpowiedzi() {
-  const szukane = bezOgonkow(poleCw.value.trim());
+  const tekst = poleCw.value.trim();
   podpowiedzi.innerHTML = "";
-  if (!szukane) return;
+  if (!tekst) return;
  
-  const poNazwie = CWICZENIA.filter(c => bezOgonkow(c.nazwa).includes(szukane));
-  const poMiesniu = CWICZENIA.filter(c => {
-    if (poNazwie.includes(c)) return false;
-    const tagi = bezOgonkow(tagiCwiczenia(c));
-    // słowo w tagach zaczyna się od wpisanego tekstu ("tric" -> "triceps")
-    // albo cały wpisany tekst pasuje ("tylny bark")
-    return tagi.split(" ").some(slowo => slowo.startsWith(szukane)) || tagi.includes(szukane);
-  });
+  const wyniki = szukajCwiczen(tekst).slice(0, 40);
  
-  // Przy wyszukiwaniu po mięśniu pokazujemy wszystkie (lista się przewija)
-  const wyniki = poMiesniu.length ? [...poNazwie, ...poMiesniu] : poNazwie.slice(0, 8);
+  // Jeśli wpisano mięsień albo partię, na górze krótka informacja, które to mięśnie
+  const miesnie = szukajMiesni(tekst);
+  if (miesnie.length) {
+    const li = document.createElement("li");
+    li.className = "info-miesnie";
+    const grupy = {};
+    // "Triceps – głowa długa" -> w grupie "Triceps" wystarczy "głowa długa"
+    miesnie.forEach(id => (grupy[MIESNIE[id].grupa] = grupy[MIESNIE[id].grupa] || []).push(MIESNIE[id].nazwa.split(" – ").pop()));
+    li.innerHTML = Object.entries(grupy).map(([g, nazwy]) =>
+      `<span><i style="background:${kolorGrupy(g)}"></i><b>${g}:</b> ${nazwy.join(", ")}</span>`).join("");
+    podpowiedzi.appendChild(li);
+  }
  
   // Nic nie pasuje? Proponujemy dodanie własnego ćwiczenia o tej nazwie
   if (wyniki.length === 0) {
     const li = document.createElement("li");
     li.className = "dodaj-wlasne";
-    li.textContent = `➕ Dodaj „${poleCw.value.trim()}” jako własne ćwiczenie`;
-    li.addEventListener("mousedown", () => otworzWlasne(poleCw.value.trim()));
+    li.textContent = `➕ Dodaj „${tekst}” jako własne ćwiczenie`;
+    li.addEventListener("mousedown", () => otworzWlasne(tekst));
     podpowiedzi.appendChild(li);
     return;
   }
@@ -251,10 +250,10 @@ function pokazPodpowiedzi() {
     const li = document.createElement("li");
     const nazwa = document.createElement("span");
     nazwa.textContent = c.nazwa;
-    // Po prawej: główne mięśnie (np. "Klatka górna") zamiast samej partii
-    const miesnie = document.createElement("small");
-    miesnie.textContent = c.glowne.map(m => MIESNIE[m].nazwa).join(", ");
-    li.append(ikonaCwiczenia(c.nazwa), nazwa, miesnie);
+    // Po prawej: główne mięśnie (np. "Klatka górna", "Triceps – głowa długa")
+    const opis = document.createElement("small");
+    opis.textContent = opisMiesni(c.glowne);
+    li.append(ikonaCwiczenia(c.nazwa), nazwa, opis);
     li.addEventListener("mousedown", () => {
       poleCw.value = c.nazwa;
       podpowiedzi.innerHTML = "";
@@ -493,14 +492,15 @@ function pokazTydzien() {
   const dniZTreningiem = dni.filter(dzienTreningowy).length;
   const serieRazem = cw.reduce((suma, t) => suma + t.serie, 0);
  
-  // Ile serii dostał każdy mięsień (liczymy tylko mięśnie główne ćwiczenia)
+  // Ile serii dostała każda grupa mięśni (np. "Triceps" = 3 głowy razem).
+  // Liczymy tylko mięśnie główne ćwiczenia.
   const serieMiesni = {};
   cw.forEach(t => {
     const c = znajdzCwiczenie(t.cwiczenie);
     if (!c) return;
-    c.glowne.forEach(m => (serieMiesni[m] = (serieMiesni[m] || 0) + t.serie));
+    grupyMiesni(c.glowne).forEach(g => (serieMiesni[g] = (serieMiesni[g] || 0) + t.serie));
   });
-  delete serieMiesni.serce; // cardio pokazujemy na sylwetce, ale nie w rankingu
+  delete serieMiesni.Cardio; // cardio pokazujemy na sylwetce, ale nie w rankingu
   const ranking = Object.entries(serieMiesni).sort((a, b) => b[1] - a[1]);
   const max = ranking.length ? ranking[0][1] : 1;
  
@@ -551,22 +551,21 @@ function pokazTydzien() {
     const h = document.createElement("h2");
     h.textContent = "Serie na mięsień";
     box.appendChild(h);
-    ranking.forEach(([id, serie]) => {
+    ranking.forEach(([grupa, serie]) => {
       const wiersz = document.createElement("div");
       wiersz.className = "pasek";
-      const kolor = PARTIE[MIESNIE[id].partia].kolor;
+      const kolor = kolorGrupy(grupa);
       wiersz.innerHTML = `
-        <span>${MIESNIE[id].nazwa}</span>
+        <span>${grupa}</span>
         <div><i style="width:${(serie / max) * 100}%;background:${kolor}"></i></div>
         <b>${serie}</b>`;
       box.appendChild(wiersz);
     });
  
     // Mięśnie, które w ogóle nie pracowały (ani jako główne, ani pomocnicze)
-    const pomocnicze = miesnieCwiczen(cw.map(t => t.cwiczenie)).dodatkowe;
-    const pominiete = Object.keys(MIESNIE)
-      .filter(id => id !== "serce" && !serieMiesni[id] && !pomocnicze.includes(id))
-      .map(id => MIESNIE[id].nazwa);
+    const pomocnicze = grupyMiesni(miesnieCwiczen(cw.map(t => t.cwiczenie)).dodatkowe);
+    const pominiete = grupyMiesni(Object.keys(MIESNIE))
+      .filter(g => g !== "Cardio" && !serieMiesni[g] && !pomocnicze.includes(g));
     if (pominiete.length) {
       const p = document.createElement("p");
       p.className = "pominiete";

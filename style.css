@@ -168,6 +168,14 @@ li button { background: none; border: none; color: #f87171; font-size: 20px; }
 .przyciski .drugi { background: #2a2a2a; color: #eee; }
 .przyciski .przycisk { margin-top: 0; flex: 2; }
 #podpowiedzi li.dodaj-wlasne { color: #4ade80; }
+/* Na górze podpowiedzi: które mięśnie pasują do wpisanego słowa (np. "dupa" -> pośladkowe) */
+#podpowiedzi li.info-miesnie {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  cursor: default; background: #161616; font-size: 13px; color: #bbb;
+}
+#podpowiedzi li.info-miesnie:hover { background: #161616; }
+#podpowiedzi li.info-miesnie i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+#podpowiedzi li.info-miesnie b { color: #eee; }
  
 /* ----- Dolny pasek ----- */
 nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #222;
