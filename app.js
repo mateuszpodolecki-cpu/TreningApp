@@ -240,6 +240,25 @@ formularz.addEventListener("submit", e => {
  
 resetSerii();
  
+// Wpisuje ćwiczenie i jego serie do formularza (np. z zapisanego treningu – krok 18).
+// serie = [{ powt, kg }, ...]. To zwykłe wartości w polach, więc można je zmienić przed „Dodaj”.
+function wypelnijFormularz(nazwa, serie) {
+  poleCw.value = nazwa;
+  podpowiedzi.innerHTML = "";
+  formBlad.textContent = "";
+  serieBox.innerHTML = "";
+  const ile = Math.min(Math.max(serie.length, 1), MAX_SERII);
+  for (let i = 0; i < ile; i++) dodajWierszSerii();
+  serieBox.querySelectorAll(".seria").forEach((w, i) => {
+    const s = serie[i];
+    if (!s) return;
+    w.querySelector(".kg").value = s.kg ? s.kg : "";
+    w.querySelector(".powt").value = s.powt || "";
+  });
+  odswiezPodpowiedziKg();
+  pokazOstatnio();
+}
+ 
 // =====================================================
 // PODPOWIEDZI ĆWICZEŃ
 // Przy każdej literze filtrujemy listę CWICZENIA i pokazujemy pasujące.
@@ -289,6 +308,7 @@ function pokazPodpowiedzi() {
         poleCw.value = "";
         podpowiedzi.innerHTML = "";
         wczytajTrening(z.nazwa);
+        zapiszNazweDnia();
       });
       podpowiedzi.appendChild(li);
     });
