@@ -30,7 +30,7 @@ function wczytaj(klucz) {
 const KOLEKCJE = {
   treningi: {
     klucz: "id",
-    pola: ["id", "data", "cwiczenie", "serie", "powt", "ciezar"],
+    pola: ["id", "data", "cwiczenie", "serie", "powt", "ciezar", "szczegoly"], // szczegoly = każda seria osobno (krok 16)
     zAplikacji: () => treningi,
     doAplikacji: w => (treningi = w.sort((a, b) => a.id - b.id)),
   },
@@ -73,6 +73,8 @@ function mapa(nazwa, lista) {
     pola.forEach(p => {
       let v = obj[p] ?? null;
       if (v !== null && LICZBY.includes(p)) v = Number(v); // "100" i 100 to to samo
+      // Serie osobno: [[powt, kg], ...] – zawsze liczby, puste = null
+      if (p === "szczegoly") v = Array.isArray(v) && v.length ? v.map(([a, b]) => [Number(a), Number(b)]) : null;
       w[p] = v;
     });
     wynik[String(w[klucz])] = JSON.stringify(w);
@@ -209,8 +211,13 @@ async function synchronizujTeraz() {
   } catch (e) {
     console.warn("Synchronizacja nie wyszła:", e);
     const brakSieci = !navigator.onLine || /fetch|load failed|network/i.test(e.message || "");
+    // Baza nie ma jeszcze kolumny na serie (nie uruchomiono nowego baza.sql)
+    const staraBaza = /szczegoly/i.test(e.message || "");
     ustawStatus(brakSieci
       ? "📴 Brak internetu – zmiany są w telefonie, wyślę je później."
+      : staraBaza
+      ? "⚠️ Baza na koncie wymaga aktualizacji: uruchom nowy baza.sql w Supabase (INSTRUKCJA.md). " +
+        "Do tego czasu wszystko jest bezpieczne w telefonie."
       : "⚠️ Nie udało się zsynchronizować: " + (e.message || e) + ". Spróbuję ponownie.");
     clearTimeout(licznik);
     licznik = setTimeout(synchronizuj, 30000); // ponowna próba za 30 s

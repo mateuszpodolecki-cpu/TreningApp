@@ -9,8 +9,9 @@
   <link rel="apple-touch-icon" href="ikona-180.png">
   <link rel="icon" href="ikona-192.png">
   <meta name="theme-color" content="#111111">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=16">
   <link rel="stylesheet" href="konto.css?v=14">
+  <link rel="stylesheet" href="postep.css?v=16">
 </head>
 <body>
   <main>
@@ -25,11 +26,12 @@
           <input id="cwiczenie" placeholder="Zacznij pisać, np. przys…" autocomplete="off" required>
           <ul id="podpowiedzi"></ul>
         </div>
-        <div class="rzad">
-          <input id="serie" type="number" placeholder="Serie" min="1" required>
-          <input id="powt" type="number" placeholder="Powt." min="1" required>
-          <input id="ciezar" type="number" placeholder="kg" step="0.5" min="0">
-        </div>
+        <p id="ostatnio" class="ostatnio"></p>
+        <!-- Każda seria osobno: kg × powtórzenia. Puste wiersze się nie zapisują. -->
+        <div class="serie-naglowek"><span>Seria</span><span>Ciężar</span><span></span><span>Powtórzenia</span></div>
+        <div id="serie-box"></div>
+        <button type="button" id="dodaj-serie" class="dodaj-serie">＋ Dodaj serię</button>
+        <p id="form-blad" class="blad"></p>
         <button type="submit">Dodaj</button>
       </form>
  
@@ -87,6 +89,13 @@
       <div id="szczegoly"></div>
     </section>
  
+    <!-- ===== ZAKŁADKA POSTĘP (wykresy) ===== -->
+    <section id="tab-postep" class="tab">
+      <h1>Postęp</h1>
+      <select id="postep-cw"></select>
+      <div id="postep-tresc"></div>
+    </section>
+ 
     <!-- ===== ZAKŁADKA KONTO ===== -->
     <section id="tab-konto" class="tab">
       <h1>Konto</h1>
@@ -113,20 +122,22 @@
   </div>
  
   <nav>
-    <button data-tab="tab-trening" class="active">🏋️ Trening</button>
-    <button data-tab="tab-kalendarz">📅 Kalendarz</button>
-    <button data-tab="tab-konto">👤 Konto</button>
+    <button data-tab="tab-trening" class="active"><span>🏋️</span>Trening</button>
+    <button data-tab="tab-kalendarz"><span>📅</span>Kalendarz</button>
+    <button data-tab="tab-postep"><span>📈</span>Postęp</button>
+    <button data-tab="tab-konto"><span>👤</span>Konto</button>
   </nav>
  
   <!-- Biblioteka Supabase (logowanie + baza) i Twoje ustawienia -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=14"></script>
+  <script src="config.js?v=16"></script>
  
   <script src="cwiczenia.js?v=13"></script>
   <script src="cialo.js?v=13"></script>
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=16"></script>
+  <script src="postep.js?v=16"></script>
   <script src="wlasne.js?v=13"></script>
-  <script src="konto.js?v=14"></script>
+  <script src="konto.js?v=16"></script>
 </body>
 </html>
  

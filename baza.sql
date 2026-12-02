@@ -17,8 +17,12 @@ create table if not exists public.treningi (
   serie     integer not null,
   powt      integer not null,
   ciezar    numeric not null default 0,
+  szczegoly jsonb,                          -- każda seria osobno: [[powt, kg], ...] (krok 16)
   primary key (user_id, id)
 );
+ 
+-- Krok 16: dopisanie kolumny do tabeli, która już istnieje (stare wiersze dostają null)
+alter table public.treningi add column if not exists szczegoly jsonb;
  
 -- Ocena dnia (1–5 gwiazdek)
 create table if not exists public.oceny (

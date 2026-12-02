@@ -1,0 +1,71 @@
+/* =====================================================
+   KROK 16: serie osobno + wykresy postępu
+   ===================================================== */
+ 
+/* Cztery zakładki na dole: ikona nad podpisem, żeby zmieściły się na iPhonie */
+nav button {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px 2px 12px; font-size: 12px; line-height: 1.2;
+}
+nav button span { font-size: 20px; }
+ 
+/* ----- Serie w formularzu ----- */
+.ostatnio { font-size: 13px; color: #999; margin: -4px 0 10px; }
+.ostatnio:empty { display: none; }
+.serie-naglowek, .seria {
+  display: grid; grid-template-columns: 34px 1fr 16px 1fr; gap: 6px; align-items: center;
+}
+.serie-naglowek { font-size: 12px; color: #777; margin-bottom: 4px; }
+.serie-naglowek span:first-child { text-align: center; }
+.seria span { text-align: center; color: #888; font-weight: bold; }
+.seria i { font-style: normal; color: #666; text-align: center; }
+.seria input { margin-bottom: 6px; padding: 12px; }
+form button.dodaj-serie {
+  background: none; border: 1px dashed #3a3a3a; color: #4ade80; font-weight: bold;
+  padding: 10px; font-size: 15px;
+}
+ 
+/* Przyciski 📈 i ✕ przy ćwiczeniu */
+.akcje { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+li button.do-wykresu { font-size: 18px; padding: 4px 6px; cursor: pointer; }
+ 
+/* ----- Zakładka Postęp ----- */
+select {
+  width: 100%; padding: 14px; font-size: 16px; margin-bottom: 12px;
+  border-radius: 10px; border: 1px solid #333; background: #1c1c1c; color: #eee;
+}
+.pigulki { display: flex; gap: 6px; margin-bottom: 10px; }
+.pigulki button {
+  flex: 1; padding: 10px 4px; border-radius: 20px; border: 1px solid #333;
+  background: #1c1c1c; color: #ccc; font-size: 14px; cursor: pointer;
+}
+.pigulki button.wl { background: #4ade80; border-color: #4ade80; color: #111; font-weight: bold; }
+.pigulki.male button { padding: 6px 4px; font-size: 12px; }
+.pigulki.male button.wl { background: #2a2a2a; border-color: #4ade80; color: #4ade80; }
+ 
+.kafelki b .zmiana { font-size: 15px; }
+.wykres-tytul { font-size: 13px; color: #999; margin: 6px 0 6px; }
+ 
+.wykres-box { position: relative; background: #1c1c1c; border-radius: 14px; padding: 8px 4px 2px; }
+.wykres { width: 100%; display: block; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.wykres .siatka { stroke: #2c2c2c; stroke-width: 1; }
+.wykres .os { fill: #888; font-size: 10px; }
+.wykres .linia { fill: none; stroke: #4ade80; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.wykres .punkt { fill: #4ade80; stroke: #1c1c1c; stroke-width: 2; }
+.wykres .punkt.rekord { fill: #facc15; }
+.wykres .punkt.aktywny { fill: #eee; }
+.wykres .pion { stroke: #666; stroke-width: 1; stroke-dasharray: 3 3; }
+.wykres .wartosc-ost { fill: #eee; font-size: 12px; font-weight: bold; }
+ 
+.dymek {
+  position: absolute; top: 10px; pointer-events: none; max-width: 70%;
+  background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 10px; padding: 8px 10px;
+  box-shadow: 0 4px 14px #0008; font-size: 12px; color: #aaa; line-height: 1.4;
+}
+.dymek b { display: block; font-size: 17px; color: #eee; }
+.dymek small { display: block; color: #ccc; }
+ 
+.historia li { align-items: flex-start; gap: 10px; }
+.historia small { display: block; color: #999; font-size: 13px; margin-top: 3px; }
+.historia .wartosc { white-space: nowrap; color: #4ade80; }
+ 

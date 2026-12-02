@@ -1,6 +1,10 @@
 // =====================================================
 // DANE
-// treningi: [{ id, data: "2026-11-30", cwiczenie, serie, powt, ciezar }]
+// treningi: [{ id, data: "2026-11-30", cwiczenie, serie, powt, ciezar, szczegoly }]
+//           szczegoly (od kroku 16) = każda seria osobno: [[powt, kg], [powt, kg], ...]
+//           np. [[8, 80], [6, 85], [5, 85]]. Stare wpisy nie mają tego pola –
+//           wtedy wszystkie serie są takie same (serie × powt @ ciezar).
+//           serie/powt/ciezar zostają jako skrót: liczba serii, najwięcej powt., największy ciężar.
 // oceny:    { "2026-11-30": 4, ... }  -> ocena całego dnia 1–5
 // zegarek:  { "2026-11-30": { kcal: 450, hr: 132, hrmax: 168, min: 62 } }
 //           -> dane z Apple Watch (osobny klucz, stare dane zostają bez zmian)
@@ -29,8 +33,28 @@ function cwiczeniaDnia(data) {
   return treningi.filter(t => t.data === data);
 }
  
-function opisCwiczenia(t) {
-  return `${t.cwiczenie}: ${t.serie} × ${t.powt}` + (t.ciezar ? ` @ ${t.ciezar} kg` : "");
+// Każda seria osobno: [{ powt, kg }, ...] – działa i dla nowych, i dla starych wpisów
+function listaSerii(t) {
+  if (Array.isArray(t.szczegoly) && t.szczegoly.length) {
+    return t.szczegoly.map(([powt, kg]) => ({ powt: Number(powt) || 0, kg: Number(kg) || 0 }));
+  }
+  return Array.from({ length: t.serie || 0 }, () => ({ powt: t.powt || 0, kg: t.ciezar || 0 }));
+}
+ 
+// Liczby po polsku: 82.5 -> "82,5"
+function liczbaPL(n) {
+  return Number(n).toLocaleString("pl-PL", { maximumFractionDigits: 1 });
+}
+ 
+// Krótki opis serii, np. "80 kg × 8 · 85 kg × 6" albo "4 × 10 · 60 kg", gdy wszystkie takie same
+function opisSerii(t) {
+  const s = listaSerii(t);
+  const wszystkieTakieSame = s.every(x => x.powt === s[0].powt && x.kg === s[0].kg);
+  if (wszystkieTakieSame && s.length) {
+    return `${s.length} ${s.length === 1 ? "seria" : s.length < 5 ? "serie" : "serii"} × ${s[0].powt} powt.` +
+      (s[0].kg ? ` · ${liczbaPL(s[0].kg)} kg` : "");
+  }
+  return s.map(x => (x.kg ? `${liczbaPL(x.kg)} kg × ${x.powt}` : `${x.powt} powt.`)).join(" · ");
 }
  
 // Ładny wiersz: ikona + nazwa + serie/powtórzenia pod spodem
@@ -41,7 +65,7 @@ function kartaCwiczenia(t) {
   const b = document.createElement("b");
   b.textContent = t.cwiczenie;
   const s = document.createElement("small");
-  s.textContent = `${t.serie} serie × ${t.powt} powt.` + (t.ciezar ? ` · ${t.ciezar} kg` : "");
+  s.textContent = opisSerii(t);
   tekst.append(b, s);
   box.append(ikonaCwiczenia(t.cwiczenie), tekst);
   return box;
@@ -56,6 +80,7 @@ document.querySelectorAll("nav button").forEach(btn => {
     document.getElementById(btn.dataset.tab).classList.add("active");
     btn.classList.add("active");
     if (btn.dataset.tab === "tab-kalendarz") rysujKalendarz();
+    if (btn.dataset.tab === "tab-postep") pokazPostep();
   });
 });
  
@@ -69,21 +94,109 @@ const ocenaDiv = document.getElementById("ocena");
  
 poleData.value = format(new Date());
 poleData.addEventListener("change", odswiezTrening);
+poleData.addEventListener("change", () => pokazOstatnio());
+ 
+// =====================================================
+// SERIE – każda osobno (seria 1: kg × powt, seria 2: ...)
+// Na start są 4 puste wiersze. Zapisują się tylko wypełnione.
+// Puste kg = taki sam ciężar jak w serii wyżej (podpowiedź widać w polu).
+// =====================================================
+const SERIE_NA_START = 4;
+const MAX_SERII = 12;
+const serieBox = document.getElementById("serie-box");
+const formBlad = document.getElementById("form-blad");
+ 
+function dodajWierszSerii() {
+  const nr = serieBox.children.length + 1;
+  if (nr > MAX_SERII) return;
+  const w = document.createElement("div");
+  w.className = "seria";
+  w.innerHTML = `
+    <span>${nr}.</span>
+    <input type="number" class="kg" inputmode="decimal" step="0.5" min="0" placeholder="kg">
+    <i>×</i>
+    <input type="number" class="powt" inputmode="numeric" min="1" step="1" placeholder="powt.">`;
+  serieBox.appendChild(w);
+  document.getElementById("dodaj-serie").hidden = nr >= MAX_SERII;
+}
+ 
+function resetSerii() {
+  serieBox.innerHTML = "";
+  for (let i = 0; i < SERIE_NA_START; i++) dodajWierszSerii();
+}
+ 
+// Ciężar wpisany wyżej pokazujemy jako podpowiedź w pustych polach niżej
+function odswiezPodpowiedziKg() {
+  let ostatni = "";
+  serieBox.querySelectorAll(".seria").forEach(w => {
+    const kg = w.querySelector(".kg");
+    kg.placeholder = ostatni ? ostatni : "kg";
+    if (kg.value !== "") ostatni = kg.value;
+  });
+}
+ 
+// Czyta wiersze. Zwraca { serie: [[powt, kg], ...] } albo { blad: "..." }
+function odczytajSerie() {
+  const serie = [];
+  let kgWyzej = 0;
+  const wiersze = [...serieBox.querySelectorAll(".seria")];
+  for (let i = 0; i < wiersze.length; i++) {
+    const kgTekst = wiersze[i].querySelector(".kg").value;
+    const powt = Math.round(Number(wiersze[i].querySelector(".powt").value) || 0);
+    let kg = kgTekst === "" ? kgWyzej : Math.max(0, Number(kgTekst) || 0);
+    if (kgTekst !== "") kgWyzej = kg;
+    if (powt <= 0) {
+      if (kgTekst !== "") return { blad: `Seria ${i + 1}: wpisz liczbę powtórzeń.` };
+      continue; // pusty wiersz – pomijamy
+    }
+    serie.push([powt, kg]);
+  }
+  if (!serie.length) return { blad: "Wpisz powtórzenia w co najmniej jednej serii." };
+  return { serie };
+}
+ 
+serieBox.addEventListener("input", () => { formBlad.textContent = ""; odswiezPodpowiedziKg(); });
+document.getElementById("dodaj-serie").addEventListener("click", () => {
+  dodajWierszSerii();
+  odswiezPodpowiedziKg();
+  serieBox.lastElementChild.querySelector(".kg").focus();
+});
+ 
+// Pod nazwą ćwiczenia: co było ostatnio (żeby wiedzieć, ile dołożyć)
+function pokazOstatnio() {
+  const el = document.getElementById("ostatnio");
+  const nazwa = poleCw.value.trim().toLowerCase();
+  const poprzednie = treningi
+    .filter(t => t.cwiczenie.toLowerCase() === nazwa && t.data <= poleData.value)
+    .sort((a, b) => (a.data === b.data ? a.id - b.id : a.data < b.data ? -1 : 1));
+  const ost = poprzednie.pop();
+  if (!nazwa || !ost) { el.textContent = ""; return; }
+  const kiedy = new Date(ost.data + "T12:00").toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
+  el.textContent = `Ostatnio (${kiedy}): ${opisSerii(ost)}`;
+}
  
 formularz.addEventListener("submit", e => {
   e.preventDefault();
+  const { serie, blad } = odczytajSerie();
+  if (blad) { formBlad.textContent = blad; return; }
   treningi.push({
     id: Date.now(),
     data: poleData.value,
     cwiczenie: document.getElementById("cwiczenie").value.trim(),
-    serie: Number(document.getElementById("serie").value),
-    powt: Number(document.getElementById("powt").value),
-    ciezar: Number(document.getElementById("ciezar").value) || 0,
+    // skrót (dla podsumowań i starszych wersji aplikacji)
+    serie: serie.length,
+    powt: Math.max(...serie.map(s => s[0])),
+    ciezar: Math.max(...serie.map(s => s[1])),
+    szczegoly: serie,
   });
   zapisz();
   formularz.reset();
+  resetSerii();
+  pokazOstatnio();
   odswiezTrening();
 });
+ 
+resetSerii();
  
 // =====================================================
 // PODPOWIEDZI ĆWICZEŃ
@@ -98,6 +211,7 @@ function bezOgonkow(s) {
 }
  
 poleCw.addEventListener("input", pokazPodpowiedzi);
+poleCw.addEventListener("input", pokazOstatnio);
 poleCw.addEventListener("focus", pokazPodpowiedzi);
 // Chowamy listę po kliknięciu gdzie indziej (z małym opóźnieniem, żeby kliknięcie w podpowiedź zdążyło zadziałać)
 poleCw.addEventListener("blur", () => setTimeout(() => (podpowiedzi.innerHTML = ""), 150));
@@ -144,7 +258,8 @@ function pokazPodpowiedzi() {
     li.addEventListener("mousedown", () => {
       poleCw.value = c.nazwa;
       podpowiedzi.innerHTML = "";
-      document.getElementById("serie").focus();
+      pokazOstatnio();
+      serieBox.querySelector(".kg").focus();
     });
     podpowiedzi.appendChild(li);
   });
@@ -175,6 +290,13 @@ function pokazListe() {
     const li = document.createElement("li");
     const opis = kartaCwiczenia(t);
  
+    // 📈 – wykres postępu tego ćwiczenia
+    const wykres = document.createElement("button");
+    wykres.textContent = "📈";
+    wykres.className = "do-wykresu";
+    wykres.title = "Wykres postępu";
+    wykres.addEventListener("click", () => otworzPostep(t.cwiczenie));
+ 
     const usun = document.createElement("button");
     usun.textContent = "✕";
     usun.addEventListener("click", () => {
@@ -183,7 +305,10 @@ function pokazListe() {
       odswiezTrening();
     });
  
-    li.append(opis, usun);
+    const przyciski = document.createElement("div");
+    przyciski.className = "akcje";
+    przyciski.append(wykres, usun);
+    li.append(opis, przyciski);
     lista.appendChild(li);
   });
 }
@@ -453,11 +578,11 @@ function pokazTydzien() {
  
 // =====================================================
 // POSTĘP WZGLĘDEM POPRZEDNIEGO TYGODNIA
-// Tonaż = suma (serie × powtórzenia × kg) – ile łącznie "przerzuciłeś".
+// Tonaż = suma (powtórzenia × kg) ze wszystkich serii – ile łącznie "przerzuciłeś".
 // Rekordy = największy ciężar w każdym ćwiczeniu, porównany z tygodniem wcześniej.
 // =====================================================
 function tonaz(lista) {
-  return lista.reduce((suma, t) => suma + t.serie * t.powt * (t.ciezar || 0), 0);
+  return lista.reduce((suma, t) => suma + listaSerii(t).reduce((s, x) => s + x.powt * x.kg, 0), 0);
 }
  
 // Największy ciężar dla każdego ćwiczenia: { "Przysiad ze sztangą": 100, ... }
