@@ -9,9 +9,10 @@
   <link rel="apple-touch-icon" href="ikona-180.png">
   <link rel="icon" href="ikona-192.png">
   <meta name="theme-color" content="#111111">
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
   <link rel="stylesheet" href="konto.css?v=14">
   <link rel="stylesheet" href="postep.css?v=16">
+  <link rel="stylesheet" href="zapisane.css?v=18">
 </head>
 <body>
   <main>
@@ -20,6 +21,14 @@
       <h1>Trening</h1>
  
       <input type="date" id="data">
+ 
+      <!-- Krok 18: nazwa treningu. Wpisz nazwę, której już używałeś (np. „Plecy”),
+           a aplikacja wstawi Twój ostatni trening o tej nazwie do edycji. -->
+      <div class="podpowiedzi-box">
+        <input id="nazwa-treningu" placeholder="📋 Nazwa treningu, np. Plecy (nie musisz)" autocomplete="off" enterkeyhint="done">
+        <ul id="nazwy-podp" class="lista-podp"></ul>
+      </div>
+      <div id="szkic" class="szkic" hidden></div>
  
       <form id="formularz">
         <div class="podpowiedzi-box">
@@ -135,10 +144,11 @@
   <script src="cwiczenia.js?v=17"></script>
   <script src="szukaj.js?v=17"></script>
   <script src="cialo.js?v=17"></script>
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
   <script src="postep.js?v=16"></script>
-  <script src="wlasne.js?v=17"></script>
-  <script src="konto.js?v=16"></script>
+  <script src="wlasne.js?v=18"></script>
+  <script src="zapisane.js?v=18"></script>
+  <script src="konto.js?v=18"></script>
 </body>
 </html>
  

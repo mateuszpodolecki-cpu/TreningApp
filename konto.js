@@ -59,7 +59,28 @@ const KOLEKCJE = {
     zAplikacji: () => wlasne,
     doAplikacji: w => (wlasne = w),
   },
+  // Krok 18. nowa: true = tabela może jeszcze nie istnieć w bazie (nie uruchomiono baza.sql).
+  // Wtedy pomijamy tylko ją, a reszta synchronizuje się normalnie.
+  nazwy_dni: {
+    klucz: "data",
+    pola: ["data", "nazwa"],
+    nowa: true,
+    zAplikacji: () => Object.entries(nazwyDni).map(([data, nazwa]) => ({ data, nazwa })),
+    doAplikacji: w => { nazwyDni = {}; w.forEach(r => (nazwyDni[r.data] = r.nazwa)); },
+  },
+  ulubione: {
+    klucz: "nazwa",
+    pola: ["nazwa"],
+    nowa: true,
+    zAplikacji: () => ulubione.map(nazwa => ({ nazwa })),
+    doAplikacji: w => (ulubione = w.map(r => r.nazwa)),
+  },
 };
+ 
+// Brak tabeli w bazie? (Supabase: PGRST205 / Postgres: 42P01)
+function brakTabeli(e) {
+  return e && (e.code === "PGRST205" || e.code === "42P01" || /schema cache|does not exist/i.test(e.message || ""));
+}
 const NAZWY = Object.keys(KOLEKCJE);
  
 const LICZBY = ["id", "serie", "powt", "ciezar", "ocena", "kcal", "min", "hr", "hrmax"];
@@ -182,9 +203,17 @@ async function synchronizujTeraz() {
     const baza = wczytaj("sync_baza") || {};
     const moje = stanLokalny();
     const nowaBaza = {};
+    const pominiete = []; // nowe tabele, których jeszcze nie ma w bazie
  
     for (const n of NAZWY) {
-      const naSerwerze = mapa(n, await pobierzTabele(n));
+      let naSerwerze;
+      try {
+        naSerwerze = mapa(n, await pobierzTabele(n));
+      } catch (e) {
+        if (!KOLEKCJE[n].nowa || !brakTabeli(e)) throw e;
+        pominiete.push(n);
+        continue;
+      }
       const wynik = polacz(baza[n] || {}, moje[n], naSerwerze);
       const doZapisu = Object.keys(wynik).filter(k => wynik[k] !== naSerwerze[k]).map(k => JSON.parse(wynik[k]));
       const doUsuniecia = Object.keys(naSerwerze).filter(k => !(k in wynik));
@@ -195,14 +224,24 @@ async function synchronizujTeraz() {
     // Jeśli w trakcie wysyłania coś dopisałeś, nie gubimy tego
     const teraz = stanLokalny();
     const koncowy = {};
-    NAZWY.forEach(n => (koncowy[n] = polacz(moje[n], teraz[n], nowaBaza[n])));
+    NAZWY.forEach(n => {
+      if (pominiete.includes(n)) {
+        // tej tabeli nie ma na koncie – dane zostają w telefonie bez zmian, wyślemy je później
+        koncowy[n] = teraz[n];
+        nowaBaza[n] = baza[n] || {};
+      } else koncowy[n] = polacz(moje[n], teraz[n], nowaBaza[n]);
+    });
  
     localStorage.setItem("sync_baza", JSON.stringify(nowaBaza));
     if (!takieSame(koncowy, teraz)) ustawLokalne(koncowy);
-    if (!takieSame(koncowy, nowaBaza)) jeszczeRaz = true;
+    const bezPominietych = s => { const k = { ...s }; pominiete.forEach(n => delete k[n]); return k; };
+    if (!takieSame(bezPominietych(koncowy), bezPominietych(nowaBaza))) jeszczeRaz = true;
  
     const godz = new Date().toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
-    ustawStatus(`✅ Zsynchronizowano o ${godz}`);
+    ustawStatus(pominiete.length
+      ? `✅ Zsynchronizowano o ${godz}. ⚠️ Nazwy treningów i ulubione są na razie tylko w telefonie – ` +
+        "uruchom nowy baza.sql w Supabase (INSTRUKCJA.md), żeby trafiły na konto."
+      : `✅ Zsynchronizowano o ${godz}`);
  
     if (migracja) {
       komunikat(`☁️ Przeniesiono ${migracja} ćwiczeń z telefonu na Twoje konto`);
@@ -353,7 +392,7 @@ logForm.addEventListener("submit", async e => {
  
 // Usuwa treningi z tego urządzenia (zostają na koncie)
 function wyczyscDaneLokalne() {
-  ["treningi", "oceny", "zegarek", "wlasne", "sync_baza"].forEach(k => localStorage.removeItem(k));
+  ["treningi", "oceny", "zegarek", "wlasne", "nazwyDni", "ulubione", "sync_baza"].forEach(k => localStorage.removeItem(k));
   NAZWY.forEach(n => KOLEKCJE[n].doAplikacji([]));
   zapiszWlasneBezSynchronizacji();
 }
@@ -361,7 +400,7 @@ function wyczyscDaneLokalne() {
 // Na wszelki wypadek kopia danych z telefonu, zanim cokolwiek z nimi zrobimy
 function zrobKopie() {
   const kopia = {};
-  ["treningi", "oceny", "zegarek", "wlasne"].forEach(k => (kopia[k] = wczytaj(k)));
+  ["treningi", "oceny", "zegarek", "wlasne", "nazwyDni", "ulubione"].forEach(k => (kopia[k] = wczytaj(k)));
   localStorage.setItem("kopia_przed_kontem", JSON.stringify(kopia));
 }
  

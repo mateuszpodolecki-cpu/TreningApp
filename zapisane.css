@@ -1,0 +1,69 @@
+/* =====================================================
+   KROK 18: zapisane treningi + ulubione ćwiczenia
+   ===================================================== */
+ 
+/* Listy podpowiedzi (nazwy treningów, dodawanie do szkicu) – wyglądają jak #podpowiedzi */
+.lista-podp {
+  position: absolute; top: 52px; left: 0; right: 0; z-index: 10;
+  background: #1c1c1c; border: 1px solid #333; border-radius: 10px;
+  max-height: 340px; overflow-y: auto;
+}
+.lista-podp:empty { display: none; }
+.lista-podp li {
+  justify-content: flex-start; gap: 12px; margin: 0; border-radius: 0;
+  border-bottom: 1px solid #2a2a2a; cursor: pointer;
+}
+.lista-podp li:active, .lista-podp li:hover { background: #2a2a2a; }
+.lista-podp small { color: #888; margin-left: auto; font-size: 11px; text-align: right; max-width: 35%; }
+ 
+/* Zapisany trening na liście (📋 Plecy · 6 ćw.) */
+#podpowiedzi li.zapisany-trening, .lista-podp li.zapisany-trening { color: #60a5fa; font-weight: bold; }
+#podpowiedzi li.zapisany-trening small, .lista-podp li.zapisany-trening small { font-weight: normal; max-width: 45%; }
+ 
+/* Nagłówek „⭐ Twoje ulubione” w liście */
+#podpowiedzi li.naglowek-podp, .lista-podp li.naglowek-podp {
+  cursor: default; font-size: 12px; color: #facc15; padding: 8px 12px; background: #161616;
+}
+ 
+/* Gwiazdka ulubionych */
+button.ulubione {
+  background: none; border: none; cursor: pointer; flex-shrink: 0;
+  font-size: 22px; line-height: 1; padding: 4px 6px; color: #555;
+  width: auto; margin: 0; border-radius: 6px; font-weight: normal; /* w formularzu przyciski mają width:100% */
+}
+button.ulubione.tak { color: #facc15; }
+#podpowiedzi li button.ulubione, .lista-podp li button.ulubione { margin-left: 0; padding: 4px 2px 4px 6px; }
+#podpowiedzi li.ulub span:not(.ikona), .lista-podp li.ulub span:not(.ikona) { color: #fde68a; }
+ 
+/* Nazwa dnia w kalendarzu */
+.nazwa-dnia { color: #60a5fa; font-weight: bold; margin: -4px 0 10px; }
+ 
+/* ----- Szkic treningu ----- */
+.szkic {
+  background: #141c2b; border: 1px solid #1e3a5f; border-radius: 14px;
+  padding: 12px; margin: 0 0 14px;
+}
+.szkic-gora b { display: block; font-size: 18px; color: #93c5fd; }
+.szkic-gora small { display: block; color: #9aa7b8; font-size: 13px; margin: 4px 0 10px; }
+.szkic-cw { background: #1c1c1c; border-radius: 12px; padding: 10px; margin-bottom: 10px; }
+.szkic-naglowek { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.szkic-naglowek .opis { min-width: 0; }
+.szkic-naglowek b { overflow-wrap: anywhere; }
+.szkic-naglowek .usun { background: none; border: none; color: #f87171; font-size: 20px; cursor: pointer; padding: 4px 6px; }
+.szkic-seria { grid-template-columns: 30px 1fr 14px 1fr 30px; }
+.szkic-seria input { padding: 10px; }
+.szkic-seria .usun-serie {
+  background: none; border: none; color: #777; font-size: 16px; cursor: pointer; margin-bottom: 6px;
+}
+.szkic-plus {
+  width: 100%; background: none; border: 1px dashed #3a3a3a; color: #4ade80; font-weight: bold;
+  padding: 8px; font-size: 14px; border-radius: 10px; cursor: pointer;
+}
+.szkic .podpowiedzi-box { margin-top: 4px; }
+.szkic .przyciski { margin-top: 4px; }
+ 
+/* Gwiazdka nie może rozpychać listy w bok */
+#podpowiedzi, .lista-podp { overflow-x: hidden; }
+#podpowiedzi li > span:not(.ikona), .lista-podp li > span:not(.ikona) { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+#podpowiedzi li > small, .lista-podp li > small { flex: 0 1 auto; }
+ 

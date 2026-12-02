@@ -8,15 +8,57 @@
 // oceny:    { "2026-11-30": 4, ... }  -> ocena całego dnia 1–5
 // zegarek:  { "2026-11-30": { kcal: 450, hr: 132, hrmax: 168, min: 62 } }
 //           -> dane z Apple Watch (osobny klucz, stare dane zostają bez zmian)
+// nazwyDni: { "2026-11-30": "Plecy" } -> nazwa treningu danego dnia (krok 18)
+// ulubione: ["Hip thrust", ...]        -> ulubione ćwiczenia (krok 18)
+//           Oba to nowe klucze – stare dane działają bez zmian.
 // =====================================================
 let treningi = JSON.parse(localStorage.getItem("treningi")) || [];
 let oceny = JSON.parse(localStorage.getItem("oceny")) || {};
 let zegarek = JSON.parse(localStorage.getItem("zegarek")) || {};
+let nazwyDni = JSON.parse(localStorage.getItem("nazwyDni")) || {};
+let ulubione = JSON.parse(localStorage.getItem("ulubione")) || [];
  
 function zapisz() {
   localStorage.setItem("treningi", JSON.stringify(treningi));
   localStorage.setItem("oceny", JSON.stringify(oceny));
   localStorage.setItem("zegarek", JSON.stringify(zegarek));
+  localStorage.setItem("nazwyDni", JSON.stringify(nazwyDni));
+  localStorage.setItem("ulubione", JSON.stringify(ulubione));
+}
+ 
+// Czy ćwiczenie jest w ulubionych (wielkość liter bez znaczenia)
+function czyUlubione(nazwa) {
+  const n = nazwa.toLowerCase();
+  return ulubione.some(u => u.toLowerCase() === n);
+}
+ 
+function przelaczUlubione(nazwa) {
+  if (czyUlubione(nazwa)) ulubione = ulubione.filter(u => u.toLowerCase() !== nazwa.toLowerCase());
+  else ulubione.push(nazwa);
+  zapisz();
+}
+ 
+// Przycisk-gwiazdka ☆/★ przy ćwiczeniu. poZmianie() – co odświeżyć po kliknięciu.
+function gwiazdkaUlubione(nazwa, poZmianie) {
+  const b = document.createElement("button");
+  b.type = "button";
+  const ustaw = () => {
+    const tak = czyUlubione(nazwa);
+    b.className = "ulubione" + (tak ? " tak" : "");
+    b.textContent = tak ? "★" : "☆";
+    b.title = tak ? "Usuń z ulubionych" : "Dodaj do ulubionych";
+  };
+  ustaw();
+  // mousedown + preventDefault: pole wyszukiwania nie traci kursora, a lista się nie zamyka
+  b.addEventListener("mousedown", e => { e.preventDefault(); e.stopPropagation(); });
+  b.addEventListener("click", e => {
+    e.preventDefault();
+    e.stopPropagation();
+    przelaczUlubione(nazwa);
+    ustaw();
+    if (poZmianie) poZmianie();
+  });
+  return b;
 }
  
 // Dzień treningowy = są ćwiczenia ALBO dane z zegarka (np. samo cardio)
@@ -219,9 +261,43 @@ poleCw.addEventListener("blur", () => setTimeout(() => (podpowiedzi.innerHTML = 
 function pokazPodpowiedzi() {
   const tekst = poleCw.value.trim();
   podpowiedzi.innerHTML = "";
-  if (!tekst) return;
  
-  const wyniki = szukajCwiczen(tekst).slice(0, 40);
+  // Puste pole: pokazujemy ulubione (jeśli są), żeby wybrać jednym kliknięciem
+  if (!tekst) {
+    const ul = ulubione.map(n => znajdzCwiczenie(n)).filter(Boolean);
+    if (!ul.length) return;
+    const li = document.createElement("li");
+    li.className = "naglowek-podp";
+    li.textContent = "⭐ Twoje ulubione";
+    podpowiedzi.appendChild(li);
+    ul.forEach(c => podpowiedzi.appendChild(wierszPodpowiedzi(c)));
+    return;
+  }
+ 
+  // Wpisana nazwa zapisanego treningu (np. "plecy")? Na samej górze: wczytaj cały trening
+  if (typeof treningiONazwie === "function") {
+    treningiONazwie(tekst).slice(0, 3).forEach(z => {
+      const li = document.createElement("li");
+      li.className = "zapisany-trening";
+      const t = document.createElement("span");
+      t.innerHTML = `📋 <b></b>`;
+      t.querySelector("b").textContent = z.nazwa;
+      const s = document.createElement("small");
+      s.textContent = `${z.ile} ćw. · ${krotkaData(z.data)}`;
+      li.append(t, s);
+      li.addEventListener("mousedown", () => {
+        poleCw.value = "";
+        podpowiedzi.innerHTML = "";
+        wczytajTrening(z.nazwa);
+      });
+      podpowiedzi.appendChild(li);
+    });
+  }
+ 
+  // Ulubione na górze, potem reszta (w obu grupach kolejność z wyszukiwarki)
+  const wszystkie = szukajCwiczen(tekst);
+  const wyniki = [...wszystkie.filter(c => czyUlubione(c.nazwa)), ...wszystkie.filter(c => !czyUlubione(c.nazwa))]
+    .slice(0, 40);
  
   // Jeśli wpisano mięsień albo partię, na górze krótka informacja, które to mięśnie
   const miesnie = szukajMiesni(tekst);
@@ -246,22 +322,31 @@ function pokazPodpowiedzi() {
     return;
   }
  
-  wyniki.forEach(c => {
-    const li = document.createElement("li");
-    const nazwa = document.createElement("span");
-    nazwa.textContent = c.nazwa;
-    // Po prawej: główne mięśnie (np. "Klatka górna", "Triceps – głowa długa")
-    const opis = document.createElement("small");
-    opis.textContent = opisMiesni(c.glowne);
-    li.append(ikonaCwiczenia(c.nazwa), nazwa, opis);
-    li.addEventListener("mousedown", () => {
-      poleCw.value = c.nazwa;
-      podpowiedzi.innerHTML = "";
-      pokazOstatnio();
-      serieBox.querySelector(".kg").focus();
-    });
-    podpowiedzi.appendChild(li);
+  wyniki.forEach(c => podpowiedzi.appendChild(wierszPodpowiedzi(c)));
+}
+ 
+// Jeden wiersz podpowiedzi: ikona, nazwa, mięśnie, gwiazdka ulubionych
+function wierszPodpowiedzi(c) {
+  const li = document.createElement("li");
+  if (czyUlubione(c.nazwa)) li.classList.add("ulub");
+  const nazwa = document.createElement("span");
+  nazwa.textContent = c.nazwa;
+  // Po prawej: główne mięśnie (np. "Klatka górna", "Triceps – głowa długa")
+  const opis = document.createElement("small");
+  opis.textContent = opisMiesni(c.glowne);
+  li.append(ikonaCwiczenia(c.nazwa), nazwa, opis, gwiazdkaUlubione(c.nazwa, pokazPodpowiedzi));
+  li.addEventListener("mousedown", () => {
+    poleCw.value = c.nazwa;
+    podpowiedzi.innerHTML = "";
+    pokazOstatnio();
+    serieBox.querySelector(".kg").focus();
   });
+  return li;
+}
+ 
+// "2026-11-28" -> "28 lis"
+function krotkaData(data) {
+  return new Date(data + "T12:00").toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
 }
  
 // Nazwy ćwiczeń z danego dnia (sylwetka sama sprawdza, jakie mięśnie pracowały)
@@ -274,6 +359,7 @@ function odswiezTrening() {
   pokazListe();
   pokazOcene();
   pokazZegarek();
+  if (typeof pokazNazweDnia === "function") pokazNazweDnia(); // zapisane.js
 }
  
 function pokazListe() {
@@ -306,7 +392,7 @@ function pokazListe() {
  
     const przyciski = document.createElement("div");
     przyciski.className = "akcje";
-    przyciski.append(wykres, usun);
+    przyciski.append(gwiazdkaUlubione(t.cwiczenie, pokazListe), wykres, usun);
     li.append(opis, przyciski);
     lista.appendChild(li);
   });
@@ -414,6 +500,13 @@ function pokazSzczegoly() {
     weekday: "long", day: "numeric", month: "long",
   });
   box.appendChild(tytul);
+ 
+  if (nazwyDni[wybranyDzien]) {
+    const n = document.createElement("p");
+    n.className = "nazwa-dnia";
+    n.textContent = "📋 " + nazwyDni[wybranyDzien];
+    box.appendChild(n);
+  }
  
   if (oceny[wybranyDzien]) {
     const o = document.createElement("p");

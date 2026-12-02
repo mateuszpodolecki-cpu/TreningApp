@@ -53,11 +53,26 @@ create table if not exists public.wlasne (
   primary key (user_id, nazwa)
 );
  
+-- Krok 18: nazwa treningu danego dnia (np. "Plecy")
+create table if not exists public.nazwy_dni (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  data    date not null,
+  nazwa   text not null,
+  primary key (user_id, data)
+);
+ 
+-- Krok 18: ulubione ćwiczenia (gwiazdka)
+create table if not exists public.ulubione (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  nazwa   text not null,
+  primary key (user_id, nazwa)
+);
+ 
 -- Włączamy RLS i dodajemy regułę „tylko swoje wiersze” dla każdej tabeli
 do $$
 declare t text;
 begin
-  foreach t in array array['treningi', 'oceny', 'zegarek', 'wlasne'] loop
+  foreach t in array array['treningi', 'oceny', 'zegarek', 'wlasne', 'nazwy_dni', 'ulubione'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "tylko swoje" on public.%I', t);
     execute format(
