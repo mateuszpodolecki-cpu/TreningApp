@@ -311,6 +311,9 @@ function pokazLogowanie(nowyTryb = "logowanie", info = "") {
   document.getElementById("log-reset").hidden = tryb !== "logowanie";
   // Krok 20: „Mam Apple Watch” tylko przy zakładaniu konta
   document.getElementById("log-zegarek").hidden = tryb !== "rejestracja";
+  // Krok 21: wybór płci też tylko przy zakładaniu konta (i wtedy jest obowiązkowy)
+  document.getElementById("log-plec").hidden = tryb !== "rejestracja";
+  document.querySelectorAll('#log-plec input').forEach(r => (r.disabled = tryb !== "rejestracja"));
   document.getElementById("log-bez").hidden = tryb === "nowe-haslo" || !!wczytaj("konto");
   logBlad.textContent = "";
   logInfo.textContent = info;
@@ -366,11 +369,14 @@ logForm.addEventListener("submit", async e => {
       // Wybór „Mam Apple Watch” zapisujemy przy koncie (user_metadata).
       // Po pierwszym logowaniu zegarek.js włączy funkcję i utworzy token.
       const appleWatch = document.getElementById("log-zegarek-pole").checked;
+      // Krok 21: płeć też trzymamy przy koncie ("m" / "k"), więc na każdym urządzeniu będzie ta sama sylwetka
+      const plec = document.querySelector('#log-plec input:checked').value;
       const { data, error } = await klient.auth.signUp({
         email, password,
-        options: { emailRedirectTo: adresAplikacji, data: { apple_watch: appleWatch } },
+        options: { emailRedirectTo: adresAplikacji, data: { apple_watch: appleWatch, plec } },
       });
       if (error) throw error;
+      ustawPlec(plec);
       if (!data.session) {
         // Włączone potwierdzanie e-maila. Pusta lista identities = konto już istniało.
         if (data.user && data.user.identities && data.user.identities.length === 0)
@@ -442,6 +448,7 @@ async function wyloguj() {
   if (klient) await klient.auth.signOut({ scope: "local" }).catch(() => {});
   wyczyscDaneLokalne();
   localStorage.removeItem("konto");
+  localStorage.removeItem("plec"); // krok 21: następna osoba na tym telefonie wybierze swoją
   location.reload();
 }
  

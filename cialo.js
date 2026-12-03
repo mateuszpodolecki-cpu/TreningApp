@@ -85,13 +85,120 @@ const TYL = `
   `)}
 `;
  
-const SYLWETKA = `
+// =====================================================
+// KROK 21: SYLWETKA KOBIETY
+// Te same mięśnie (te same data-miesien), ale inna budowa:
+// węższe barki i talia, szersze biodra, krąglejsze pośladki,
+// smuklejsze ręce i łydki, zarys biustu, włosy.
+// =====================================================
+const KONTUR_K = lustro(`
+  <path class="neutral" d="M50 27.5 L47.2 28.5 L47 34 Q41 36 35.5 38 Q26.6 39.8 25 47.5 L24.2 58 Q23 70 22.4 80
+    L19 101 L18 112 Q17 120 18.8 124.4 Q21.8 125.6 22.8 121 L23 112 L27.2 93 L28.6 80 L30.8 56
+    Q30.2 61 31.6 66 Q34.6 72 36 79 Q35.8 86 32 94 Q27 102 26.6 112 Q27 126 30.4 140 Q32.6 152 34.6 162
+    Q34.2 168 34.6 173 Q34 182 36.2 192 L37.8 205 L36.6 213 Q41 216 45.6 213 L45.4 205 L46.4 190
+    Q47.6 178 46.4 168 Q46.2 160 47 150 Q48.4 136 48.8 124 L49.6 119.5 L50 119 Z"/>
+`);
+ 
+// Długie włosy (pod konturem, więc z przodu wystają tylko obok szyi)
+const WLOSY_PRZOD = lustro(`<path fill="#3d3128" d="M50 3.6 Q38.4 3.8 39.4 16 Q39.6 27 41 37 L46.6 37 Q43 25 43.4 15 Q45 10.2 50 10 Z"/>`);
+// Z tyłu: włosy na głowie + kucyk
+const WLOSY_TYL = `<path fill="#3d3128" d="M50 3.6 Q39 3.8 39.8 15.5 Q40.8 23 44.8 25.6 L55.2 25.6 Q59.2 23 60.2 15.5 Q61 3.8 50 3.6 Z"/>
+  <path fill="#3d3128" d="M50 19 Q46.8 21 47.2 27 Q47.8 33.5 50 37.5 Q52.2 33.5 52.8 27 Q53.2 21 50 19 Z"/>`;
+ 
+const GLOWA_K = `<ellipse cx="50" cy="15.5" rx="7.6" ry="9.8" class="neutral"/>`;
+ 
+// Grzywka nad czołem (rysowana na głowie)
+const GRZYWKA = `<path fill="#3d3128" d="M42.3 17 Q41.4 5 50 5 Q58.6 5 57.7 17 Q56.4 10.6 50.6 10.2 Q46 10.6 42.3 17 Z"/>`;
+ 
+// Biust: pełny kształt pod mięśniami (klatka leży na górnej części) ...
+const BIUST = lustro(`
+  <path d="M36.4 47.6 Q31.4 55 33.4 61.6 Q36.4 67 42.2 66.2 Q47.4 65.2 48.4 60 Q49 54.6 46.6 49.6 Z"
+    style="fill:#333;stroke:#1c1c1c;stroke-width:.6"/>
+`);
+// ... i jego dolna linia na wierzchu, żeby kształt był widoczny także przy podświetleniu
+const BIUST_LINIA = lustro(`
+  <path d="M35.8 48.8 Q31.4 55.2 33.4 61.6 Q36.4 66.6 42 66.4 Q46.8 66 48.3 60.4"
+    style="fill:none;stroke:#5a5a5a;stroke-width:.7;stroke-linecap:round;pointer-events:none"/>
+`);
+ 
+const PRZOD_K = `
+  ${WLOSY_PRZOD}${KONTUR_K}${GLOWA_K}${GRZYWKA}${BIUST}
+  ${lustro(`
+    <path data-miesien="kaptur_g" d="M47 29.6 L47 34.4 L38.6 37.4 Q42.6 32.2 47 29.6 Z"/>
+    <path data-miesien="bark_b" d="M35.5 38 Q27 39.4 25.4 46.5 L24.6 55 Q27 53.4 28.6 52 Q28.6 44 35.5 38 Z"/>
+    <path data-miesien="bark_p" d="M38.6 38.8 Q33 39.2 30.6 43.6 Q29.6 47.6 30 52 L31 54 Q32.6 47.6 35.2 43.6 Q36.4 41 38.6 38.8 Z"/>
+    <path data-miesien="kl_g" d="M49.5 39.4 L40 39 Q37.2 40.8 36.4 43.8 L49.5 45.8 Z"/>
+    <path data-miesien="kl_s" d="M36.4 43.8 L49.5 45.8 L49.5 50.8 L35.8 49.6 Q35.2 46.6 36.4 43.8 Z"/>
+    <path data-miesien="kl_d" d="M35.8 49.6 L49.5 50.8 L49.5 53.8 Q45 56 40.4 55.4 Q36.6 53.8 35.8 49.6 Z"/>
+    <path data-miesien="zebaty" d="M33 60.6 Q32.4 63.8 33.6 66.8 L35.4 67 Q34.6 64.4 34.4 61.6 Z"/>
+    <path data-miesien="biceps_dl" d="M25.6 57 Q23.4 64.5 24 72 Q24.8 76 26.2 77.2 Q26 68 27.4 56.6 Q26.4 56.4 25.6 57 Z"/>
+    <path data-miesien="biceps_kr" d="M27.4 56.6 Q26 68 26.2 77.2 Q26.8 78 27.3 78 Q29.6 72 29.8 64 Q29.4 58.3 27.4 56.6 Z"/>
+    <path data-miesien="ramienny" d="M23.6 66 Q22.8 72 23.4 78.6 L25.2 79 Q23.9 75.6 23.6 66 Z"/>
+    <path data-miesien="przedr_zg" d="M23.4 82.4 Q20.4 90.6 19.4 101 Q19 107.4 19.8 111 L22.2 111 Q24.4 101.6 26.4 92.6 Q27.6 86 26.6 82 Z"/>
+    <path data-miesien="ramprom" d="M23.4 82.4 Q21.4 88 20.4 95.6 L22 96 Q23 89 24.8 82.4 Z"/>
+    <path data-miesien="skosne" d="M35.6 67.4 Q39 68 42.4 68.4 L42.4 92 Q39 94.6 36.4 97 Q35.4 90 36.6 82 Q36.8 74 35.6 67.4 Z"/>
+    <rect data-miesien="brzuch" x="43.2" y="67.4" width="6.3" height="6.8" rx="2.6"/>
+    <rect data-miesien="brzuch" x="43.2" y="75"   width="6.3" height="6.8" rx="2.6"/>
+    <rect data-miesien="brzuch" x="43.2" y="82.6" width="6.3" height="6.8" rx="2.6"/>
+    <path data-miesien="brzuch" d="M43.2 90.2 L49.5 90.2 L49.5 101 Q45.6 99.6 43.2 95.6 Z"/>
+    <path data-miesien="biodrowy" d="M41.6 97.6 Q44 102 47.5 105.5 L45.5 108.5 Q41 104.6 38.4 100.6 Z"/>
+    <path data-miesien="napinacz" d="M30.4 99.4 Q28.4 105 28.6 113 L32.4 108.6 Q32.2 103 33.2 98.6 Z"/>
+    <path data-miesien="czw_boczny" d="M33.8 103 Q28.6 116 30.6 140 Q32.6 156 38.6 164.6 L42.6 160 Q46.4 140 45.4 118 Q41.6 107 33.8 103 Z"/>
+    <path data-miesien="czw_prosty" d="M37 106 Q34.4 124 35.6 144 Q36.8 154 39.6 158.6 Q42.6 150 43.4 135 Q43.8 115 37 106 Z"/>
+    <path data-miesien="czw_przys" d="M45.4 143 Q48.2 150 46.9 159 Q44.4 165 41.4 163 Q44.4 154 45.4 143 Z"/>
+    <path data-miesien="przyw" d="M45 112 L48.9 119.4 L48.2 136 Q47 140 46 140 Q46.5 125 45 112 Z"/>
+    <path data-miesien="piszcz" d="M36.6 175 Q35.6 187 37.8 200 L40.2 200 Q40.8 187 39.6 175 Z"/>
+    <path data-miesien="brzuchaty" d="M45 176 Q46.8 186 45.6 198 L43.8 198 Q42.6 188 45 176 Z"/>
+  `)}
+  ${BIUST_LINIA}
+  <path data-miesien="serce" class="serce" d="M54.5 44 c0-3 4-4 5-1 c1-3 5-2 5 1 c0 3-5 6-5 7 c0-1-5-4-5-7z"/>
+`;
+ 
+const TYL_K = `
+  ${KONTUR_K}${GLOWA_K}
+  ${lustro(`
+    <path data-miesien="kaptur_g" d="M50 27.5 L47.2 28.5 Q46 33.8 38.6 37.4 Q41.4 38.6 42.6 40.6 L50 40.6 Z"/>
+    <path data-miesien="kaptur_s" d="M42.6 40.6 Q43 42.6 43.2 45.4 L44.2 50.4 L50 50.4 L50 40.6 Z"/>
+    <path data-miesien="kaptur_d" d="M44.2 50.4 L46.6 60 L50 70 L50 50.4 Z"/>
+    <path data-miesien="bark_b" d="M35.5 38 Q27 39.4 25.4 46.5 L24.6 55 Q27 53.4 28.6 52 Q28.6 44 35.5 38 Z"/>
+    <path data-miesien="bark_t" d="M38 38.6 Q31.6 39.8 30.2 45 L31.2 53 Q33.8 46 40 41.4 Z"/>
+    <path data-miesien="rotatory" d="M40.4 42.2 Q36 45.6 36 50.8 Q40.2 54.6 45.2 57 L42.6 47 Z"/>
+    <path data-miesien="srodek" d="M43.2 45.4 L44.2 50.4 L45.6 57 L47 57 Q46.2 50.4 45 44.8 Z"/>
+    <path data-miesien="najsz" d="M35.6 53.6 Q40 57 45.6 60 L47.2 69 Q46 80 44.8 89 Q40.6 85.6 38.4 78 Q35.4 66 35.6 53.6 Z"/>
+    <path data-miesien="prost" d="M47.4 72 L49.5 73 L49.5 97 L45.3 97 Q45.6 85 47.4 72 Z"/>
+    <path data-miesien="tri_bok" d="M25.6 56 Q23.4 64 23.6 72 L26.4 72 Q26.4 63 27.8 54.8 Q26.4 55 25.6 56 Z"/>
+    <path data-miesien="tri_dl" d="M27.8 54.8 Q26.4 63 26.4 72 L29.6 72 Q30.2 67 30.2 62 Q29.8 56.4 27.8 54.8 Z"/>
+    <path data-miesien="tri_przys" d="M23.6 72 L29.6 72 Q28.8 77 27.4 79.4 Q24.4 79.4 23.6 72 Z"/>
+    <path data-miesien="przedr_pr" d="M23.4 82.4 Q20.4 90.6 19.4 101 Q19 107.4 19.8 111 L22.2 111 Q24.4 101.6 26.4 92.6 Q27.6 86 26.6 82 Z"/>
+    <path data-miesien="posl_s" d="M31.6 96 Q37.6 93 44 96.6 L42.6 102 Q36.4 100.4 29.2 104.4 Z"/>
+    <path data-miesien="posl_m" d="M33.6 98.8 Q37 97.4 40.4 98.2 L39.8 100.4 Q36.6 100.2 32.8 101.6 Z"/>
+    <path data-miesien="posl_w" d="M29.2 105.6 Q27 119 32.6 126.4 Q41.6 131.4 49.5 125.2 L49.5 102 Q39.4 99.6 29.2 105.6 Z"/>
+    <path data-miesien="dwug_b" d="M31 130.4 Q30.6 146 35 160.4 L38.8 164 Q37.6 146 38.8 129.8 Q35 129.4 31 130.4 Z"/>
+    <path data-miesien="dwug_p" d="M38.8 129.8 Q37.6 146 38.8 164 L39.6 165 L43.2 160 Q46.2 143 46 130.6 Q42.4 129.4 38.8 129.8 Z"/>
+    <path data-miesien="przyw" d="M46.4 130.4 L48.6 131.6 L47.8 147 Q47 150 46.2 150 Q47.2 139 46.4 130.4 Z"/>
+    <path data-miesien="brzuchaty" d="M37.4 171 Q34.9 180 36.8 188 Q39 191.4 41 188.6 L41 171 Q39.4 169.4 37.4 171 Z"/>
+    <path data-miesien="brzuchaty" d="M42 171 L42 189.6 Q44 193 45.8 189 Q47.2 180 45 171 Q43.6 169.2 42 171 Z"/>
+    <path data-miesien="plaszczk" d="M36.8 188.6 Q37.3 195.5 39 201 L44 201 Q45.6 195.5 45.8 189.6 Q44 193.8 41.5 190 Q39 192.2 36.8 188.6 Z"/>
+  `)}
+  ${WLOSY_TYL}
+`;
+ 
+// Krok 21: płeć zapamiętana w telefonie ("k" = kobieta, inaczej mężczyzna).
+// Ustawia ją plec.js (rejestracja / zakładka Konto / konto w Supabase).
+function plecUzytkownika() {
+  return localStorage.getItem("plec") === "k" ? "k" : "m";
+}
+ 
+function sylwetka() {
+  const k = plecUzytkownika() === "k";
+  return `
 <svg viewBox="0 0 220 230" class="cialo-svg">
-  <g transform="translate(5,0)">${PRZOD}</g>
-  <g transform="translate(115,0)">${TYL}</g>
+  <g transform="translate(5,0)">${k ? PRZOD_K : PRZOD}</g>
+  <g transform="translate(115,0)">${k ? TYL_K : TYL}</g>
   <text x="55" y="228" class="podpis">PRZÓD</text>
   <text x="165" y="228" class="podpis">TYŁ</text>
 </svg>`;
+}
  
 // kontener: element HTML, nazwy: tablica nazw ćwiczeń z danego dnia
 function rysujCialo(kontener, nazwy) {
@@ -101,7 +208,7 @@ function rysujCialo(kontener, nazwy) {
 // To samo, ale od razu z listą mięśni { glowne, dodatkowe }
 // (używa tego też okno dodawania własnego ćwiczenia)
 function rysujMiesnie(kontener, { glowne, dodatkowe }, pustyTekst = "Dodaj ćwiczenie, a zobaczysz trenowane mięśnie") {
-  kontener.innerHTML = SYLWETKA;
+  kontener.innerHTML = sylwetka();
  
   kontener.querySelectorAll("[data-miesien]").forEach((el, i) => {
     const id = el.dataset.miesien;
@@ -138,5 +245,4 @@ function rysujMiesnie(kontener, { glowne, dodatkowe }, pustyTekst = "Dodaj ćwic
   }
   kontener.appendChild(legenda);
 }
-
  

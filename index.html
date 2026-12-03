@@ -10,7 +10,7 @@
   <link rel="icon" href="ikona-192.png">
   <meta name="theme-color" content="#111111">
   <link rel="stylesheet" href="style.css?v=18">
-  <link rel="stylesheet" href="konto.css?v=14">
+  <link rel="stylesheet" href="konto.css?v=21">
   <link rel="stylesheet" href="postep.css?v=16">
   <link rel="stylesheet" href="zapisane.css?v=18">
   <link rel="stylesheet" href="zegarek.css?v=20">
@@ -123,6 +123,12 @@
       <form id="log-form">
         <input id="log-email" type="email" placeholder="E-mail" autocomplete="email" required>
         <input id="log-haslo" type="password" placeholder="Hasło" minlength="6" required>
+        <!-- Krok 21: płeć – od niej zależy sylwetka (mięśnie kobiety / mężczyzny) -->
+        <fieldset id="log-plec" class="plec-wybor" hidden>
+          <legend>Płeć <small>(sylwetka z mięśniami)</small></legend>
+          <label><input type="radio" name="plec" value="m" required disabled><span>👨 Mężczyzna</span></label>
+          <label><input type="radio" name="plec" value="k" required disabled><span>👩 Kobieta</span></label>
+        </fieldset>
         <label id="log-zegarek" class="zaznacz" hidden>
           <input id="log-zegarek-pole" type="checkbox">
           <span>⌚ Mam Apple Watch<small>Treningi z zegarka same trafią do aplikacji. Możesz to zmienić później w zakładce Konto.</small></span>
@@ -150,13 +156,14 @@
  
   <script src="cwiczenia.js?v=17"></script>
   <script src="szukaj.js?v=17"></script>
-  <script src="cialo.js?v=17"></script>
+  <script src="cialo.js?v=21"></script>
   <script src="app.js?v=20"></script>
   <script src="postep.js?v=16"></script>
   <script src="wlasne.js?v=18"></script>
   <script src="zapisane.js?v=18"></script>
-  <script src="konto.js?v=20"></script>
+  <script src="konto.js?v=21"></script>
   <script src="zegarek.js?v=20"></script>
+  <script src="plec.js?v=21"></script>
 </body>
 </html>
  
