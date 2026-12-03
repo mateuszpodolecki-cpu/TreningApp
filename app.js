@@ -61,9 +61,21 @@ function gwiazdkaUlubione(nazwa, poZmianie) {
   return b;
 }
  
+// Krok 20: Apple Watch jest WŁĄCZANY przez użytkownika (rejestracja albo zakładka Konto).
+// Wybór pamiętamy w localStorage "zegarekWl". Gdy wyłączony – dane z zegarka zostają,
+// ale nigdzie ich nie pokazujemy.
+function zegarekWlaczony() {
+  return localStorage.getItem("zegarekWl") === "1";
+}
+ 
+// Dane z zegarka dla dnia – tylko gdy funkcja jest włączona
+function zegarekDnia(data) {
+  return zegarekWlaczony() ? zegarek[data] : undefined;
+}
+ 
 // Dzień treningowy = są ćwiczenia ALBO dane z zegarka (np. samo cardio)
 function dzienTreningowy(data) {
-  return cwiczeniaDnia(data).length > 0 || !!zegarek[data];
+  return cwiczeniaDnia(data).length > 0 || !!zegarekDnia(data);
 }
  
 // Data w formacie RRRR-MM-DD (taki sam format daje <input type="date">)
@@ -488,9 +500,9 @@ function rysujKalendarz() {
       btn.classList.add("trening");
       dniTreningowe++;
     }
-    if (oceny[data] || zegarek[data]) {
+    if (oceny[data] || zegarekDnia(data)) {
       const s = document.createElement("small");
-      s.textContent = (oceny[data] ? "★" + oceny[data] : "") + (zegarek[data] ? "⌚" : "");
+      s.textContent = (oceny[data] ? "★" + oceny[data] : "") + (zegarekDnia(data) ? "⌚" : "");
       btn.appendChild(s);
     }
     if (data === dzisiaj) btn.classList.add("dzisiaj");
@@ -535,7 +547,7 @@ function pokazSzczegoly() {
     box.appendChild(o);
   }
  
-  if (zegarek[wybranyDzien]) box.appendChild(kafelkiZegarka(zegarek[wybranyDzien]));
+  if (zegarekDnia(wybranyDzien)) box.appendChild(kafelkiZegarka(zegarekDnia(wybranyDzien)));
  
   if (cwiczeniaDnia(wybranyDzien).length > 0) {
     const c = document.createElement("div");
@@ -547,7 +559,7 @@ function pokazSzczegoly() {
   const ul = document.createElement("ul");
   const cw = cwiczeniaDnia(wybranyDzien);
   if (cw.length === 0) {
-    ul.innerHTML = zegarek[wybranyDzien] ? "<li>Brak zapisanych ćwiczeń</li>" : "<li>Brak treningu</li>";
+    ul.innerHTML = zegarekDnia(wybranyDzien) ? "<li>Brak zapisanych ćwiczeń</li>" : "<li>Brak treningu</li>";
   } else {
     cw.forEach(t => {
       const li = document.createElement("li");
@@ -796,9 +808,8 @@ function postepTygodnia(dni, cw) {
  
 // =====================================================
 // DANE Z APPLE WATCH
-// Skrót na iPhonie otwiera stronę z linkiem typu:
-//   index.html?data=2026-11-30&kcal=450&hr=132&hrmax=168&min=62
-// Odczytujemy te liczby, zapisujemy pod daną datą i czyścimy adres.
+// Dane przysyła skrót na iPhonie prosto do bazy (zegarek.js, krok 19).
+// Tu tylko je pokazujemy i pozwalamy poprawić ręcznie.
 // =====================================================
 const POLA_ZEGARKA = [
   // klucz, podpis, jednostka
@@ -817,7 +828,7 @@ function liczba(tekst) {
  
 // Sumy i średnie z zegarka dla listy dat (tydzień)
 function zegarekTygodnia(dni) {
-  const wpisy = dni.map(d => zegarek[d]).filter(Boolean);
+  const wpisy = dni.map(zegarekDnia).filter(Boolean);
   const ztetnem = wpisy.filter(z => z.hr);
   return {
     dni: wpisy.length,
@@ -851,6 +862,9 @@ function pokazZegarek() {
   const data = poleData.value;
   const z = zegarek[data];
   zegarekDiv.innerHTML = "";
+  // Wyłączony Apple Watch = cała sekcja (z nagłówkiem) znika
+  document.getElementById("zegarek-sekcja").hidden = !zegarekWlaczony();
+  if (!zegarekWlaczony()) return;
  
   if (!edycjaZegarka) {
     if (z) zegarekDiv.appendChild(kafelkiZegarka(z));
@@ -920,32 +934,7 @@ function komunikat(tekst) {
   setTimeout(() => el.remove(), 4600);
 }
  
-function importZLinku() {
-  const p = new URLSearchParams(location.search);
-  const nowe = {};
-  POLA_ZEGARKA.forEach(([klucz]) => {
-    const n = liczba(p.get(klucz));
-    if (n) nowe[klucz] = n;
-  });
-  if (!Object.keys(nowe).length) return; // zwykłe otwarcie strony – nic nie robimy
- 
-  // Data z linku (RRRR-MM-DD); jak jej nie ma albo jest zła – dzisiaj
-  let data = p.get("data") || "";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) data = format(new Date());
- 
-  const bylo = !!zegarek[data];
-  zegarek[data] = { ...zegarek[data], ...nowe };
-  zapisz();
- 
-  // Czyścimy adres, żeby odświeżenie strony nie importowało drugi raz
-  history.replaceState(null, "", location.pathname);
- 
-  poleData.value = data;
-  const dzien = new Date(data + "T12:00").toLocaleDateString("pl-PL", { day: "numeric", month: "long" });
-  komunikat(`⌚ ${bylo ? "Zaktualizowano" : "Zapisano"} dane z zegarka (${dzien})`);
-}
- 
 // Start
-importZLinku();
+// (Krok 20: usunięty stary import z linku „?kcal=…” – dane przychodzą teraz przez skrót i bazę)
 odswiezTrening();
  

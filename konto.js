@@ -309,6 +309,8 @@ function pokazLogowanie(nowyTryb = "logowanie", info = "") {
     tryb === "logowanie" ? "Nie masz konta? Załóż je" : "Masz już konto? Zaloguj się";
   document.getElementById("log-tryb").hidden = tryb === "nowe-haslo";
   document.getElementById("log-reset").hidden = tryb !== "logowanie";
+  // Krok 20: „Mam Apple Watch” tylko przy zakładaniu konta
+  document.getElementById("log-zegarek").hidden = tryb !== "rejestracja";
   document.getElementById("log-bez").hidden = tryb === "nowe-haslo" || !!wczytaj("konto");
   logBlad.textContent = "";
   logInfo.textContent = info;
@@ -361,7 +363,13 @@ logForm.addEventListener("submit", async e => {
       // dalej zajmuje się tym poZmianieSesji()
     }
     if (tryb === "rejestracja") {
-      const { data, error } = await klient.auth.signUp({ email, password, options: { emailRedirectTo: adresAplikacji } });
+      // Wybór „Mam Apple Watch” zapisujemy przy koncie (user_metadata).
+      // Po pierwszym logowaniu zegarek.js włączy funkcję i utworzy token.
+      const appleWatch = document.getElementById("log-zegarek-pole").checked;
+      const { data, error } = await klient.auth.signUp({
+        email, password,
+        options: { emailRedirectTo: adresAplikacji, data: { apple_watch: appleWatch } },
+      });
       if (error) throw error;
       if (!data.session) {
         // Włączone potwierdzanie e-maila. Pusta lista identities = konto już istniało.
@@ -392,7 +400,7 @@ logForm.addEventListener("submit", async e => {
  
 // Usuwa treningi z tego urządzenia (zostają na koncie)
 function wyczyscDaneLokalne() {
-  ["treningi", "oceny", "zegarek", "wlasne", "nazwyDni", "ulubione", "sync_baza"].forEach(k => localStorage.removeItem(k));
+  ["treningi", "oceny", "zegarek", "wlasne", "nazwyDni", "ulubione", "sync_baza", "zegarekWl"].forEach(k => localStorage.removeItem(k));
   NAZWY.forEach(n => KOLEKCJE[n].doAplikacji([]));
   zapiszWlasneBezSynchronizacji();
 }

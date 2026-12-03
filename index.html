@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="konto.css?v=14">
   <link rel="stylesheet" href="postep.css?v=16">
   <link rel="stylesheet" href="zapisane.css?v=18">
-  <link rel="stylesheet" href="zegarek.css?v=19">
+  <link rel="stylesheet" href="zegarek.css?v=20">
 </head>
 <body>
   <main>
@@ -71,8 +71,10 @@
       <h2>Ocena treningu</h2>
       <div id="ocena" class="gwiazdki"></div>
  
-      <h2>⌚ Apple Watch</h2>
-      <div id="zegarek"></div>
+      <div id="zegarek-sekcja" hidden>
+        <h2>⌚ Apple Watch</h2>
+        <div id="zegarek"></div>
+      </div>
  
       <h2>Ćwiczenia tego dnia</h2>
       <ul id="lista"></ul>
@@ -121,6 +123,10 @@
       <form id="log-form">
         <input id="log-email" type="email" placeholder="E-mail" autocomplete="email" required>
         <input id="log-haslo" type="password" placeholder="Hasło" minlength="6" required>
+        <label id="log-zegarek" class="zaznacz" hidden>
+          <input id="log-zegarek-pole" type="checkbox">
+          <span>⌚ Mam Apple Watch<small>Treningi z zegarka same trafią do aplikacji. Możesz to zmienić później w zakładce Konto.</small></span>
+        </label>
         <p id="log-blad" class="blad"></p>
         <p id="log-info" class="info"></p>
         <button id="log-przycisk" type="submit">Zaloguj się</button>
@@ -145,12 +151,12 @@
   <script src="cwiczenia.js?v=17"></script>
   <script src="szukaj.js?v=17"></script>
   <script src="cialo.js?v=17"></script>
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=20"></script>
   <script src="postep.js?v=16"></script>
   <script src="wlasne.js?v=18"></script>
   <script src="zapisane.js?v=18"></script>
-  <script src="konto.js?v=18"></script>
-  <script src="zegarek.js?v=19"></script>
+  <script src="konto.js?v=20"></script>
+  <script src="zegarek.js?v=20"></script>
 </body>
 </html>
  
