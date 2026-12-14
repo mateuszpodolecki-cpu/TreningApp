@@ -12,6 +12,8 @@ const nazwyPodp = document.getElementById("nazwy-podp");
 const planBox = document.getElementById("plan");
  
 // plan = { nazwa, zDnia, auto } – trening, z którego bierzemy listę ćwiczeń
+// Krok 22: plan może też mieć gotową listę ćwiczeń (trening z kodu od znajomego):
+//          { nazwa, lista: [{ cwiczenie, szczegoly, w }], ikona, opis, kod }
 let plan = null;
 let wybraneZPlanu = null;  // nazwa ćwiczenia ostatnio klikniętego na liście
 let planZamkniety = null;  // data, na której ktoś zamknął listę (żeby sama się nie otwierała)
@@ -64,6 +66,7 @@ function wczytajTrening(nazwa, auto = false) {
  
 function zamknijPlan() {
   plan = null;
+  planBox.classList.remove("obcy");
   planBox.hidden = true;
   planBox.innerHTML = "";
 }
@@ -73,6 +76,11 @@ function zamknijPlan() {
 // -----------------------------------------------------
 function zapiszNazweDnia() {
   const data = poleData.value;
+  // Krok 22: wpisano kod treningu (np. K7M-P2Q), a nie nazwę – wczytujemy trening z kodu
+  if (typeof kodZTekstu === "function" && kodZTekstu(nazwaPole.value) && !treningDokladnie(nazwaPole.value)) {
+    wczytajKod(kodZTekstu(nazwaPole.value));
+    return;
+  }
   const z = treningDokladnie(nazwaPole.value);
   const nazwa = z ? z.nazwa : nazwaPole.value.trim(); // "plecy" -> "Plecy", jak wcześniej
   if (z) nazwaPole.value = z.nazwa;
@@ -96,11 +104,14 @@ function pokazNazweDnia() {
   }
   if (plan) rysujPlan();
   else zamknijPlan();
+  if (typeof pokazUdostepnijDzien === "function") pokazUdostepnijDzien(); // kody.js
 }
  
 function pokazNazwyPodp() {
   nazwyPodp.innerHTML = "";
   const tekst = nazwaPole.value.trim();
+  // Krok 22: wygląda na kod treningu? Na górze: „Wczytaj trening z kodu”
+  if (typeof podpowiedzKodu === "function") podpowiedzKodu(tekst);
   const lista = tekst ? treningiONazwie(tekst) : zapisaneTreningi();
   // Wpisano już dokładnie tę nazwę i lista jest otwarta – nie ma czego podpowiadać
   if (plan && lista.length === 1 && normNazwa(lista[0].nazwa) === normNazwa(tekst)) return;
@@ -154,20 +165,32 @@ function rysujPlan() {
  
   const dzis = poleData.value;
   const zrobione = new Set(cwiczeniaDnia(dzis).map(t => t.cwiczenie.toLowerCase()));
-  const cwiczenia = cwiczeniaDnia(plan.zDnia);
+  const cwiczenia = plan.lista || cwiczeniaDnia(plan.zDnia);
   const ileZrobionych = cwiczenia.filter(t => zrobione.has(t.cwiczenie.toLowerCase())).length;
+  planBox.classList.toggle("obcy", !!plan.lista);
  
   const gora = el("div", "plan-gora");
   const tytul = el("div");
-  tytul.append(el("b", "", `📋 ${plan.nazwa}`),
-    el("small", "", `Ostatnio ${krotkaData(plan.zDnia)} · dodane ${ileZrobionych}/${cwiczenia.length}`));
+  tytul.append(el("b", "", `${plan.ikona || "📋"} ${plan.nazwa}`),
+    el("small", "", `${plan.lista ? plan.opis : "Ostatnio " + krotkaData(plan.zDnia)} · dodane ${ileZrobionych}/${cwiczenia.length}`));
+  const akcje = el("div", "plan-akcje");
+  // Krok 22: swój zapisany trening można udostępnić kodem
+  if (!plan.lista && typeof udostepnijTrening === "function") {
+    const u = el("button", "plan-udostepnij", "🔗 Kod");
+    u.type = "button";
+    u.title = "Udostępnij ten trening kodem";
+    const { nazwa, zDnia } = plan;
+    u.addEventListener("click", () => udostepnijTrening(nazwa, zDnia));
+    akcje.appendChild(u);
+  }
   const x = el("button", "plan-zamknij", "✕");
   x.type = "button";
   x.title = "Schowaj listę";
   x.addEventListener("click", () => { planZamkniety = dzis; zamknijPlan(); });
-  gora.append(tytul, x);
+  akcje.appendChild(x);
+  gora.append(tytul, akcje);
   planBox.appendChild(gora);
-  planBox.appendChild(el("p", "plan-wskazowka",
+  planBox.appendChild(el("p", "plan-wskazowka", plan.wskazowka ||
     "Kliknij ćwiczenie: serie z ostatniego razu wpiszą się niżej. Zmień, jeśli jest progres, i kliknij „Dodaj”."));
  
   const ul = el("ul", "plan-lista");
@@ -178,10 +201,16 @@ function rysujPlan() {
     if (wybraneZPlanu === t.cwiczenie && !dodane) li.classList.add("wybrane");
     const opis = el("div", "opis");
     const tekst = el("div");
-    tekst.append(el("b", "", t.cwiczenie), el("small", "", opisSerii(t)));
+    tekst.append(el("b", "", t.cwiczenie), el("small", "", t.opis || opisSerii(t))); // opis: np. "4 × 8–10" z planu
     opis.append(ikonaCwiczenia(t.cwiczenie), tekst);
     li.append(opis, el("span", "plan-stan", dodane ? "✓" : "＋"));
     li.addEventListener("click", () => {
+      // Krok 22: ćwiczenie własne znajomego, którego nie masz? Dopisujemy je do „Moich ćwiczeń”
+      // (z jego mięśniami), żeby sylwetka i podsumowania wiedziały, co pracowało.
+      if (t.w && !znajdzCwiczenie(t.cwiczenie)) {
+        wlasne.push({ nazwa: t.cwiczenie, partia: t.w.partia, glowne: t.w.glowne, dodatkowe: t.w.dodatkowe });
+        zapiszWlasne();
+      }
       wybraneZPlanu = t.cwiczenie;
       wypelnijFormularz(t.cwiczenie, listaSerii(t));
       rysujPlan();

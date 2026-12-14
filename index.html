@@ -12,8 +12,10 @@
   <link rel="stylesheet" href="style.css?v=18">
   <link rel="stylesheet" href="konto.css?v=21">
   <link rel="stylesheet" href="postep.css?v=16">
-  <link rel="stylesheet" href="zapisane.css?v=18">
+  <link rel="stylesheet" href="zapisane.css?v=22">
   <link rel="stylesheet" href="zegarek.css?v=20">
+  <link rel="stylesheet" href="kody.css?v=22">
+  <link rel="stylesheet" href="plany.css?v=23">
 </head>
 <body>
   <main>
@@ -26,7 +28,7 @@
       <!-- Krok 18: nazwa treningu. Wpisz nazwę, której już używałeś (np. „Plecy”),
            a pokaże się lista ćwiczeń z ostatniego takiego treningu. -->
       <div class="podpowiedzi-box">
-        <input id="nazwa-treningu" placeholder="📋 Nazwa treningu, np. Plecy (nie musisz)" autocomplete="off" enterkeyhint="done">
+        <input id="nazwa-treningu" placeholder="📋 Nazwa treningu, np. Plecy, albo kod od znajomego" autocomplete="off" enterkeyhint="done">
         <ul id="nazwy-podp" class="lista-podp"></ul>
       </div>
       <div id="plan" class="plan" hidden></div>
@@ -78,6 +80,14 @@
  
       <h2>Ćwiczenia tego dnia</h2>
       <ul id="lista"></ul>
+      <!-- Krok 22: kod treningu dla znajomego -->
+      <button id="udostepnij-dzien" class="link" hidden>🔗 Udostępnij ten trening kodem</button>
+    </section>
+ 
+    <!-- ===== ZAKŁADKA PLANY (krok 23) ===== -->
+    <section id="tab-plany" class="tab">
+      <h1>Plany treningowe</h1>
+      <div id="plany-tresc"></div>
     </section>
  
     <!-- ===== ZAKŁADKA KALENDARZ ===== -->
@@ -145,6 +155,7 @@
  
   <nav>
     <button data-tab="tab-trening" class="active"><span>🏋️</span>Trening</button>
+    <button data-tab="tab-plany"><span>🗓️</span>Plany</button>
     <button data-tab="tab-kalendarz"><span>📅</span>Kalendarz</button>
     <button data-tab="tab-postep"><span>📈</span>Postęp</button>
     <button data-tab="tab-konto"><span>👤</span>Konto</button>
@@ -160,10 +171,13 @@
   <script src="app.js?v=20"></script>
   <script src="postep.js?v=16"></script>
   <script src="wlasne.js?v=18"></script>
-  <script src="zapisane.js?v=18"></script>
+  <script src="zapisane.js?v=23"></script>
   <script src="konto.js?v=21"></script>
-  <script src="zegarek.js?v=20"></script>
+  <script src="zegarek.js?v=22"></script>
   <script src="plec.js?v=21"></script>
+  <script src="kody.js?v=22"></script>
+  <script src="plany.js?v=23"></script>
+  <script src="plany-widok.js?v=23"></script>
 </body>
 </html>
  

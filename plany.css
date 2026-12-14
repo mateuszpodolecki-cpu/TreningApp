@@ -1,0 +1,96 @@
+/* =====================================================
+   KROK 23: zakładka Plany treningowe
+   ===================================================== */
+ 
+/* Pięć zakładek na dole – podpisy muszą się zmieścić */
+nav button { font-size: 11px; padding: 10px 0 12px; }
+ 
+.plany-pytanie { color: #aaa; margin: 4px 0 10px; }
+.dni-wybor { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+.dni-wybor button {
+  background: #1c1c1c; border: 2px solid #2a2a2a; border-radius: 14px; color: #ccc;
+  padding: 10px 0; cursor: pointer;
+}
+.dni-wybor button b { display: block; font-size: 26px; }
+.dni-wybor button small { font-size: 12px; color: #888; }
+.dni-wybor button.wybrany { border-color: #4ade80; background: #12221a; color: #4ade80; }
+ 
+/* Karta planu na liście */
+.plan-karta {
+  display: block; width: 100%; text-align: left; cursor: pointer; color: #eee;
+  background: #1c1c1c; border: 1px solid #2a2a2a; border-radius: 14px; padding: 14px; margin-bottom: 10px;
+}
+.plan-karta:active { background: #242424; }
+.plan-karta-gora { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.plan-karta-gora b { font-size: 17px; }
+.plan-karta p { color: #aaa; font-size: 14px; margin: 6px 0 10px; line-height: 1.4; }
+.tag {
+  display: inline-block; flex-shrink: 0; font-size: 11px; font-weight: bold; color: #bbb;
+  background: #2a2a2a; border-radius: 20px; padding: 4px 9px; white-space: nowrap;
+}
+.tag.wk { background: #3b2f0b; color: #facc15; margin-top: 8px; }
+.tagi { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tagi .tag.wk { margin-top: 0; }
+ 
+.mini-tydzien { display: flex; gap: 4px; }
+.mini-tydzien span {
+  flex: 1; text-align: center; font-size: 11px; padding: 5px 0; border-radius: 6px;
+  background: #232323; color: #555;
+}
+.mini-tydzien span.tak { background: #166534; color: #eee; font-weight: bold; }
+ 
+/* Szczegóły planu */
+.plany-wstecz { background: none; border: none; color: #4ade80; font-size: 16px; padding: 4px 0; cursor: pointer; }
+.plan-tytul { color: #eee; font-size: 24px; margin: 8px 0 8px; }
+.plan-opis { color: #bbb; font-size: 14px; line-height: 1.5; }
+.plan-uwaga { color: #888; font-size: 13px; margin: 8px 0 0; line-height: 1.4; }
+ 
+.wersja-planu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.wersja-planu button {
+  background: #1c1c1c; border: 2px solid #2a2a2a; color: #ccc; border-radius: 10px;
+  padding: 10px 4px; font-size: 13px; cursor: pointer;
+}
+.wersja-planu button.wybrany { border-color: #4ade80; color: #4ade80; }
+ 
+.plan-tydzien { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.plan-tydzien div {
+  background: #1c1c1c; border-radius: 8px; padding: 6px 2px; text-align: center; min-height: 54px;
+}
+.plan-tydzien b { display: block; font-size: 13px; }
+.plan-tydzien small { display: block; font-size: 10px; line-height: 1.2; margin-top: 3px; overflow-wrap: anywhere; }
+.plan-tydzien .trening { background: #166534; }
+.plan-tydzien .trening small { color: #dcfce7; }
+.plan-tydzien .wolne { color: #555; }
+ 
+.plan-dzien {
+  background: #181818; border: 1px solid #2a2a2a; border-radius: 14px; padding: 12px; margin-top: 14px;
+}
+.plan-dzien-gora b { display: block; font-size: 18px; color: #4ade80; }
+.plan-dzien-gora small { color: #888; font-size: 13px; }
+.plan-cwiczenia { margin-top: 10px; }
+.plan-cwiczenia li { gap: 10px; }
+.plan-cwiczenia li .opis { min-width: 0; }
+.plan-cwiczenia li b { overflow-wrap: anywhere; }
+.serie-powt { flex-shrink: 0; font-weight: bold; color: #eee; font-size: 15px; white-space: nowrap; }
+.plan-dzien .przycisk { margin-top: 6px; }
+ 
+.plan-progresja {
+  background: #141c2b; border: 1px solid #1e3a5f; border-radius: 14px; padding: 12px; margin-top: 16px;
+}
+.plan-progresja b { color: #93c5fd; }
+.plan-progresja p { color: #bbb; font-size: 14px; line-height: 1.5; margin: 6px 0 0; }
+ 
+/* Zasady i źródła */
+.plany-zasady {
+  background: #181818; border: 1px solid #2a2a2a; border-radius: 14px; padding: 12px; margin-top: 16px;
+}
+.plany-zasady summary { cursor: pointer; font-weight: bold; color: #ccc; }
+.zasada { font-size: 14px; color: #aaa; line-height: 1.45; margin: 10px 0 0; }
+.zasada span { margin-right: 6px; }
+.zasada b { color: #eee; }
+.zrodla-tytul { margin: 14px 0 4px; font-weight: bold; color: #ccc; font-size: 14px; }
+.zrodla { padding-left: 18px; }
+.zrodla li { display: list-item; background: none; padding: 3px 0; margin: 0; font-size: 13px; }
+.zrodla a { color: #60a5fa; }
+.zrodla-uwaga { color: #777; font-size: 12px; margin-top: 10px; line-height: 1.4; }
+ 
