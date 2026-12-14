@@ -12,18 +12,18 @@
 // Pierwsze logowanie na urządzeniu: "sync_baza" jest pusta, więc wszystkie stare
 // treningi z telefonu liczą się jako nowe i same trafiają na konto (migracja).
 // =====================================================
- 
+
 const konfiguracjaOk =
   typeof SUPABASE_URL !== "undefined" && SUPABASE_URL && typeof SUPABASE_KLUCZ !== "undefined" && SUPABASE_KLUCZ;
- 
+
 let klient = null;      // połączenie z Supabase
 let uzytkownik = null;  // { id, email } – tylko gdy jest ważna sesja
 let statusSync = "";    // tekst pokazywany w zakładce Konto
- 
+
 function wczytaj(klucz) {
   try { return JSON.parse(localStorage.getItem(klucz)); } catch { return null; }
 }
- 
+
 // -----------------------------------------------------
 // 4 rodzaje danych i jak zamienić je na wiersze w bazie (i z powrotem)
 // -----------------------------------------------------
@@ -75,16 +75,24 @@ const KOLEKCJE = {
     zAplikacji: () => ulubione.map(nazwa => ({ nazwa })),
     doAplikacji: w => (ulubione = w.map(r => r.nazwa)),
   },
+  // Krok 24: zdjęcia własnych ćwiczeń (id zdjęcia z bazy albo małe zdjęcie z telefonu)
+  zdjecia_wlasne: {
+    klucz: "nazwa",
+    pola: ["nazwa", "zdjecie"],
+    nowa: true,
+    zAplikacji: () => Object.entries(zdjeciaWlasne).map(([nazwa, zdjecie]) => ({ nazwa, zdjecie })),
+    doAplikacji: w => { zdjeciaWlasne = {}; w.forEach(r => (zdjeciaWlasne[r.nazwa] = r.zdjecie)); },
+  },
 };
- 
+
 // Brak tabeli w bazie? (Supabase: PGRST205 / Postgres: 42P01)
 function brakTabeli(e) {
   return e && (e.code === "PGRST205" || e.code === "42P01" || /schema cache|does not exist/i.test(e.message || ""));
 }
 const NAZWY = Object.keys(KOLEKCJE);
- 
+
 const LICZBY = ["id", "serie", "powt", "ciezar", "ocena", "kcal", "min", "hr", "hrmax"];
- 
+
 // Wiersz w stałej kolejności pól -> tekst. Dzięki temu łatwo porównać, czy coś się zmieniło.
 function mapa(nazwa, lista) {
   const { klucz, pola } = KOLEKCJE[nazwa];
@@ -102,13 +110,13 @@ function mapa(nazwa, lista) {
   });
   return wynik;
 }
- 
+
 function stanLokalny() {
   const s = {};
   NAZWY.forEach(n => (s[n] = mapa(n, KOLEKCJE[n].zAplikacji())));
   return s;
 }
- 
+
 // Serce synchronizacji: bierzemy "inne" (np. dane z serwera)
 // i nakładamy na nie zmiany, które zrobiliśmy od czasu "baza".
 function polacz(baza, moje, inne) {
@@ -117,18 +125,18 @@ function polacz(baza, moje, inne) {
   Object.keys(baza).forEach(k => { if (!(k in moje)) delete wynik[k]; });             // usunięte
   return wynik;
 }
- 
+
 function takieSame(a, b) {
   return NAZWY.every(n => JSON.stringify(a[n] || {}) === JSON.stringify(b[n] || {}));
 }
- 
+
 // Oryginalne funkcje zapisu z app.js i cwiczenia.js...
 const zapiszBezSynchronizacji = zapisz;
 const zapiszWlasneBezSynchronizacji = zapiszWlasne;
 // ...podmieniamy tak, żeby po każdym zapisie ruszała synchronizacja
 zapisz = function () { zapiszBezSynchronizacji(); zaplanujSynchronizacje(); };
 zapiszWlasne = function () { zapiszWlasneBezSynchronizacji(); zaplanujSynchronizacje(); };
- 
+
 // Wstawia dane do aplikacji, zapisuje w localStorage i odświeża ekran
 function ustawLokalne(stan) {
   NAZWY.forEach(n => KOLEKCJE[n].doAplikacji(Object.values(stan[n]).map(s => JSON.parse(s))));
@@ -138,7 +146,7 @@ function ustawLokalne(stan) {
   if (document.getElementById("tab-kalendarz").classList.contains("active")) rysujKalendarz();
   if (!document.getElementById("wlasne").hidden) pokazListeWlasnych();
 }
- 
+
 // -----------------------------------------------------
 // Rozmowa z bazą
 // -----------------------------------------------------
@@ -153,13 +161,13 @@ async function pobierzTabele(nazwa) {
     if (data.length < 1000) return wszystko;
   }
 }
- 
+
 function kawalki(lista, ile) {
   const k = [];
   for (let i = 0; i < lista.length; i += ile) k.push(lista.slice(i, i + ile));
   return k;
 }
- 
+
 async function wyslij(nazwa, doZapisu, doUsuniecia) {
   const { klucz } = KOLEKCJE[nazwa];
   for (const czesc of kawalki(doZapisu, 500)) {
@@ -172,7 +180,7 @@ async function wyslij(nazwa, doZapisu, doUsuniecia) {
     if (error) throw error;
   }
 }
- 
+
 // -----------------------------------------------------
 // Synchronizacja
 // -----------------------------------------------------
@@ -180,13 +188,13 @@ let trwa = null;          // obietnica trwającej synchronizacji
 let jeszczeRaz = false;   // ktoś coś zmienił w trakcie – powtórzymy
 let licznik = null;
 let migracja = 0;         // ile starych treningów przenosimy przy pierwszym logowaniu
- 
+
 function zaplanujSynchronizacje() {
   if (!uzytkownik) return;
   clearTimeout(licznik);
   licznik = setTimeout(synchronizuj, 1500); // czekamy chwilę, żeby nie wysyłać po każdym kliknięciu
 }
- 
+
 function synchronizuj() {
   if (!uzytkownik || !klient) return Promise.resolve();
   if (trwa) { jeszczeRaz = true; return trwa; }
@@ -196,7 +204,7 @@ function synchronizuj() {
   });
   return trwa;
 }
- 
+
 async function synchronizujTeraz() {
   ustawStatus("⏳ Synchronizuję…");
   try {
@@ -204,7 +212,7 @@ async function synchronizujTeraz() {
     const moje = stanLokalny();
     const nowaBaza = {};
     const pominiete = []; // nowe tabele, których jeszcze nie ma w bazie
- 
+
     for (const n of NAZWY) {
       let naSerwerze;
       try {
@@ -220,7 +228,7 @@ async function synchronizujTeraz() {
       await wyslij(n, doZapisu, doUsuniecia);
       nowaBaza[n] = wynik;
     }
- 
+
     // Jeśli w trakcie wysyłania coś dopisałeś, nie gubimy tego
     const teraz = stanLokalny();
     const koncowy = {};
@@ -231,18 +239,18 @@ async function synchronizujTeraz() {
         nowaBaza[n] = baza[n] || {};
       } else koncowy[n] = polacz(moje[n], teraz[n], nowaBaza[n]);
     });
- 
+
     localStorage.setItem("sync_baza", JSON.stringify(nowaBaza));
     if (!takieSame(koncowy, teraz)) ustawLokalne(koncowy);
     const bezPominietych = s => { const k = { ...s }; pominiete.forEach(n => delete k[n]); return k; };
     if (!takieSame(bezPominietych(koncowy), bezPominietych(nowaBaza))) jeszczeRaz = true;
- 
+
     const godz = new Date().toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
     ustawStatus(pominiete.length
-      ? `✅ Zsynchronizowano o ${godz}. ⚠️ Nazwy treningów i ulubione są na razie tylko w telefonie – ` +
+      ? `✅ Zsynchronizowano o ${godz}. ⚠️ Część danych (np. zdjęcia własnych ćwiczeń) jest na razie tylko w telefonie – ` +
         "uruchom nowy baza.sql w Supabase (INSTRUKCJA.md), żeby trafiły na konto."
       : `✅ Zsynchronizowano o ${godz}`);
- 
+
     if (migracja) {
       komunikat(`☁️ Przeniesiono ${migracja} ćwiczeń z telefonu na Twoje konto`);
       migracja = 0;
@@ -262,17 +270,17 @@ async function synchronizujTeraz() {
     licznik = setTimeout(synchronizuj, 30000); // ponowna próba za 30 s
   }
 }
- 
+
 function saNiewyslane() {
   return !takieSame(stanLokalny(), wczytaj("sync_baza") || {});
 }
- 
+
 // Po powrocie internetu / do aplikacji – pobierz zmiany z innych urządzeń
 window.addEventListener("online", () => synchronizuj());
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") synchronizuj();
 });
- 
+
 // -----------------------------------------------------
 // Logowanie, rejestracja, wylogowanie
 // -----------------------------------------------------
@@ -284,17 +292,17 @@ const logBlad = document.getElementById("log-blad");
 const logInfo = document.getElementById("log-info");
 const logPrzycisk = document.getElementById("log-przycisk");
 let tryb = "logowanie"; // logowanie | rejestracja | reset | nowe-haslo
- 
+
 // Adres, na który mają prowadzić linki z maili (ta sama strona)
 const adresAplikacji = location.origin + location.pathname;
- 
+
 const TRYBY = {
   logowanie:    { opis: "Zaloguj się, żeby treningi były na każdym Twoim urządzeniu.", przycisk: "Zaloguj się" },
   rejestracja:  { opis: "Załóż konto – wystarczy e-mail i hasło.", przycisk: "Załóż konto" },
   reset:        { opis: "Podaj e-mail – wyślemy link do ustawienia nowego hasła.", przycisk: "Wyślij link" },
   "nowe-haslo": { opis: "Wpisz nowe hasło do konta.", przycisk: "Zapisz nowe hasło" },
 };
- 
+
 function pokazLogowanie(nowyTryb = "logowanie", info = "") {
   tryb = nowyTryb;
   document.getElementById("log-opis").textContent = TRYBY[tryb].opis;
@@ -319,12 +327,12 @@ function pokazLogowanie(nowyTryb = "logowanie", info = "") {
   logInfo.textContent = info;
   ekran.hidden = false;
 }
- 
+
 function ukryjLogowanie() {
   ekran.hidden = true;
   logHaslo.value = "";
 }
- 
+
 document.getElementById("log-tryb").addEventListener("click", () =>
   pokazLogowanie(tryb === "logowanie" ? "rejestracja" : "logowanie"));
 document.getElementById("log-reset").addEventListener("click", () => pokazLogowanie("reset"));
@@ -333,7 +341,7 @@ document.getElementById("log-bez").addEventListener("click", () => {
   ukryjLogowanie();
   pokazKonto();
 });
- 
+
 // Komunikaty błędów Supabase po polsku
 function poPolsku(blad) {
   const kod = blad.code || "";
@@ -349,7 +357,7 @@ function poPolsku(blad) {
   if (tekst.includes("fetch") || !navigator.onLine) return "Brak połączenia z internetem.";
   return blad.message || "Coś poszło nie tak.";
 }
- 
+
 logForm.addEventListener("submit", async e => {
   e.preventDefault();
   if (!klient) return (logBlad.textContent = "Brak połączenia z serwerem – sprawdź internet i odśwież stronę.");
@@ -358,7 +366,7 @@ logForm.addEventListener("submit", async e => {
   logBlad.textContent = "";
   logInfo.textContent = "";
   logPrzycisk.disabled = true;
- 
+
   try {
     if (tryb === "logowanie") {
       const { error } = await klient.auth.signInWithPassword({ email, password });
@@ -403,21 +411,21 @@ logForm.addEventListener("submit", async e => {
     logPrzycisk.disabled = false;
   }
 });
- 
+
 // Usuwa treningi z tego urządzenia (zostają na koncie)
 function wyczyscDaneLokalne() {
-  ["treningi", "oceny", "zegarek", "wlasne", "nazwyDni", "ulubione", "sync_baza", "zegarekWl"].forEach(k => localStorage.removeItem(k));
+  ["treningi", "oceny", "zegarek", "wlasne", "zdjeciaWlasne", "nazwyDni", "ulubione", "sync_baza", "zegarekWl"].forEach(k => localStorage.removeItem(k));
   NAZWY.forEach(n => KOLEKCJE[n].doAplikacji([]));
   zapiszWlasneBezSynchronizacji();
 }
- 
+
 // Na wszelki wypadek kopia danych z telefonu, zanim cokolwiek z nimi zrobimy
 function zrobKopie() {
   const kopia = {};
-  ["treningi", "oceny", "zegarek", "wlasne", "nazwyDni", "ulubione"].forEach(k => (kopia[k] = wczytaj(k)));
+  ["treningi", "oceny", "zegarek", "wlasne", "zdjeciaWlasne", "nazwyDni", "ulubione"].forEach(k => (kopia[k] = wczytaj(k)));
   localStorage.setItem("kopia_przed_kontem", JSON.stringify(kopia));
 }
- 
+
 function zalogowano(user) {
   const poprzednie = wczytaj("konto");
   if (poprzednie && poprzednie.id !== user.id) {
@@ -431,7 +439,7 @@ function zalogowano(user) {
     migracja = treningi.length;
     if (migracja) zrobKopie();
   }
- 
+
   uzytkownik = { id: user.id, email: user.email };
   localStorage.setItem("konto", JSON.stringify(uzytkownik));
   localStorage.removeItem("bezKonta");
@@ -439,7 +447,7 @@ function zalogowano(user) {
   pokazKonto();
   synchronizuj();
 }
- 
+
 async function wyloguj() {
   if (klient && uzytkownik) await synchronizuj(); // ostatnia próba wysłania zmian
   if (saNiewyslane() && !confirm(
@@ -451,7 +459,7 @@ async function wyloguj() {
   localStorage.removeItem("plec"); // krok 21: następna osoba na tym telefonie wybierze swoją
   location.reload();
 }
- 
+
 function poZmianieSesji(zdarzenie, sesja) {
   if (zdarzenie === "PASSWORD_RECOVERY") {
     pokazLogowanie("nowe-haslo");
@@ -468,7 +476,7 @@ function poZmianieSesji(zdarzenie, sesja) {
   }
   pokazKonto();
 }
- 
+
 // -----------------------------------------------------
 // Zakładka Konto
 // -----------------------------------------------------
@@ -477,7 +485,7 @@ function ustawStatus(tekst) {
   const el = document.getElementById("konto-status");
   if (el) el.textContent = tekst;
 }
- 
+
 function pokazKonto() {
   const box = document.getElementById("konto-info");
   box.innerHTML = "";
@@ -488,13 +496,13 @@ function pokazKonto() {
     box.appendChild(el);
     return el;
   };
- 
+
   if (!konfiguracjaOk) {
     dodaj("p", "Konta nie są jeszcze włączone – uzupełnij plik config.js (instrukcja krok po kroku w INSTRUKCJA.md). " +
       "Do tego czasu dane są zapisywane tylko na tym urządzeniu.", "konto-opis");
     return;
   }
- 
+
   const zapamietane = wczytaj("konto");
   if (uzytkownik || zapamietane) {
     const karta = dodaj("div", "", "konto-karta");
@@ -508,7 +516,7 @@ function pokazKonto() {
     st.textContent = uzytkownik ? statusSync
       : "📴 Brak połączenia z kontem. Dane zapisuję w telefonie i wyślę je, gdy wróci internet.";
     karta.append(kto, st);
- 
+
     if (uzytkownik) {
       const sync = dodaj("button", "🔄 Synchronizuj teraz", "przycisk");
       sync.addEventListener("click", () => synchronizuj());
@@ -522,13 +530,13 @@ function pokazKonto() {
     wyl.addEventListener("click", wyloguj);
     return;
   }
- 
+
   dodaj("p", "Nie jesteś zalogowany. Treningi są zapisane tylko na tym urządzeniu – " +
     "po zalogowaniu zostaną przeniesione na Twoje konto.", "konto-opis");
   const zal = dodaj("button", "Zaloguj się / załóż konto", "przycisk");
   zal.addEventListener("click", () => pokazLogowanie("logowanie"));
 }
- 
+
 // -----------------------------------------------------
 // Start
 // -----------------------------------------------------
@@ -551,6 +559,5 @@ function startKonta() {
   }
   pokazKonto();
 }
- 
+
 startKonta();
- 

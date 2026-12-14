@@ -10,6 +10,7 @@
   <link rel="icon" href="ikona-192.png">
   <meta name="theme-color" content="#111111">
   <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="zdjecia.css?v=24">
   <link rel="stylesheet" href="konto.css?v=21">
   <link rel="stylesheet" href="postep.css?v=16">
   <link rel="stylesheet" href="zapisane.css?v=22">
@@ -22,9 +23,9 @@
     <!-- ===== ZAKŁADKA TRENING ===== -->
     <section id="tab-trening" class="tab active">
       <h1>Trening</h1>
- 
+
       <input type="date" id="data">
- 
+
       <!-- Krok 18: nazwa treningu. Wpisz nazwę, której już używałeś (np. „Plecy”),
            a pokaże się lista ćwiczeń z ostatniego takiego treningu. -->
       <div class="podpowiedzi-box">
@@ -32,7 +33,7 @@
         <ul id="nazwy-podp" class="lista-podp"></ul>
       </div>
       <div id="plan" class="plan" hidden></div>
- 
+
       <form id="formularz">
         <div class="podpowiedzi-box">
           <input id="cwiczenie" placeholder="Szukaj: nazwa, mięsień, np. ława, dupa, biceps…" autocomplete="off" required>
@@ -46,16 +47,39 @@
         <p id="form-blad" class="blad"></p>
         <button type="submit">Dodaj</button>
       </form>
- 
+
       <button id="moje-cwiczenia" class="link">⚙️ Moje ćwiczenia</button>
- 
+
       <!-- Własne ćwiczenia: lista + formularz dodawania/edycji -->
       <div id="wlasne" hidden>
+        <!-- Krok 24: ćwiczenia z wcześniejszych treningów, które nie mają przypisanych mięśni -->
+        <div id="bez-miesni" hidden>
+          <h2>⚠️ Ćwiczenia bez mięśni</h2>
+          <p class="wskazowka">Te nazwy są w Twoich treningach, ale aplikacja nie wie, jakie mięśnie pracują.
+            Kliknij „Przypisz”, zaznacz mięśnie i zapisz – od razu pojawią się na sylwetce.</p>
+          <ul id="bez-miesni-lista"></ul>
+        </div>
+
         <h2 id="wlasne-lista-tytul">Twoje ćwiczenia</h2>
         <ul id="wlasne-lista"></ul>
- 
+
         <h2 id="wlasne-tytul">Nowe ćwiczenie</h2>
         <input id="wlasne-nazwa" placeholder="Nazwa, np. Wyciskanie na maszynie Hammer">
+        <p id="wlasne-podobne" class="wskazowka" hidden></p>
+
+        <!-- Krok 24: zdjęcie ćwiczenia (z bazy albo własne z telefonu) -->
+        <div class="wlasne-foto">
+          <div id="wlasne-foto-podglad" class="foto-podglad">📷</div>
+          <div class="wlasne-foto-przyciski">
+            <button type="button" id="wlasne-foto-baza" class="drugi">🔎 Zdjęcie z bazy</button>
+            <label class="drugi plik">📷 Moje zdjęcie<input type="file" id="wlasne-foto-plik" accept="image/*" hidden></label>
+            <button type="button" id="wlasne-foto-usun" class="link cichy" hidden>Usuń zdjęcie</button>
+          </div>
+        </div>
+        <div id="wlasne-galeria" hidden>
+          <input id="wlasne-galeria-szukaj" placeholder="Szukaj zdjęcia, np. hammer, modlitewnik, wyciąg…" autocomplete="off">
+          <div id="wlasne-galeria-lista" class="galeria"></div>
+        </div>
         <p class="wskazowka">Klikaj mięśnie (na liście albo na sylwetce):
           1× = <b>główny</b>, 2× = <span class="slaba">pomocniczy</span>, 3× = wyłącz.</p>
         <div id="wlasne-miesnie"></div>
@@ -66,30 +90,30 @@
           <button id="wlasne-zapisz" class="przycisk">Zapisz</button>
         </div>
       </div>
- 
+
       <h2>Trenowane partie</h2>
       <div id="cialo" class="cialo"></div>
- 
+
       <h2>Ocena treningu</h2>
       <div id="ocena" class="gwiazdki"></div>
- 
+
       <div id="zegarek-sekcja" hidden>
         <h2>⌚ Apple Watch</h2>
         <div id="zegarek"></div>
       </div>
- 
+
       <h2>Ćwiczenia tego dnia</h2>
       <ul id="lista"></ul>
       <!-- Krok 22: kod treningu dla znajomego -->
       <button id="udostepnij-dzien" class="link" hidden>🔗 Udostępnij ten trening kodem</button>
     </section>
- 
+
     <!-- ===== ZAKŁADKA PLANY (krok 23) ===== -->
     <section id="tab-plany" class="tab">
       <h1>Plany treningowe</h1>
       <div id="plany-tresc"></div>
     </section>
- 
+
     <!-- ===== ZAKŁADKA KALENDARZ ===== -->
     <section id="tab-kalendarz" class="tab">
       <div class="naglowek-miesiaca">
@@ -97,34 +121,34 @@
         <h1 id="nazwa-miesiaca"></h1>
         <button id="nastepny">›</button>
       </div>
- 
+
       <p id="podsumowanie"></p>
- 
+
       <div class="dni-tygodnia">
         <span>Pn</span><span>Wt</span><span>Śr</span><span>Cz</span><span>Pt</span><span>So</span><span>Nd</span>
       </div>
       <div id="siatka"></div>
- 
+
       <button id="podsumuj" class="przycisk">📊 Podsumuj tydzień</button>
       <div id="tydzien"></div>
- 
+
       <div id="szczegoly"></div>
     </section>
- 
+
     <!-- ===== ZAKŁADKA POSTĘP (wykresy) ===== -->
     <section id="tab-postep" class="tab">
       <h1>Postęp</h1>
       <select id="postep-cw"></select>
       <div id="postep-tresc"></div>
     </section>
- 
+
     <!-- ===== ZAKŁADKA KONTO ===== -->
     <section id="tab-konto" class="tab">
       <h1>Konto</h1>
       <div id="konto-info"></div>
     </section>
   </main>
- 
+
   <!-- ===== EKRAN LOGOWANIA (zasłania aplikację, dopóki się nie zalogujesz) ===== -->
   <div id="logowanie" class="ekran-logowania" hidden>
     <div class="karta">
@@ -152,7 +176,7 @@
       <button id="log-bez" class="link cichy">Używaj bez konta (dane tylko na tym urządzeniu)</button>
     </div>
   </div>
- 
+
   <nav>
     <button data-tab="tab-trening" class="active"><span>🏋️</span>Trening</button>
     <button data-tab="tab-plany"><span>🗓️</span>Plany</button>
@@ -160,19 +184,20 @@
     <button data-tab="tab-postep"><span>📈</span>Postęp</button>
     <button data-tab="tab-konto"><span>👤</span>Konto</button>
   </nav>
- 
+
   <!-- Biblioteka Supabase (logowanie + baza) i Twoje ustawienia -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js?v=16"></script>
- 
-  <script src="cwiczenia.js?v=17"></script>
+
+  <script src="cwiczenia.js?v=24"></script>
   <script src="szukaj.js?v=17"></script>
   <script src="cialo.js?v=21"></script>
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=24"></script>
   <script src="postep.js?v=16"></script>
-  <script src="wlasne.js?v=18"></script>
+  <script src="zdjecia.js?v=24"></script>
+  <script src="wlasne.js?v=24"></script>
   <script src="zapisane.js?v=23"></script>
-  <script src="konto.js?v=21"></script>
+  <script src="konto.js?v=24"></script>
   <script src="zegarek.js?v=22"></script>
   <script src="plec.js?v=21"></script>
   <script src="kody.js?v=22"></script>
@@ -180,4 +205,3 @@
   <script src="plany-widok.js?v=23"></script>
 </body>
 </html>
- 

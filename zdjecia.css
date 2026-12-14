@@ -1,0 +1,72 @@
+/* =====================================================
+   Krok 24: zdjęcia ćwiczeń zamiast emotek
+   ===================================================== */
+.ikona.foto {
+  width: 56px; height: 40px; border-radius: 8px; overflow: hidden; background: #222;
+  border: 2px solid #444; cursor: zoom-in; padding: 0;
+}
+.ikona.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Powiększenie ćwiczenia */
+.okno-cw {
+  position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, .8);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.okno-cw[hidden] { display: none; }
+.okno-karta {
+  background: #1c1c1c; width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto;
+  border-radius: 16px 16px 0 0; padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+}
+.okno-karta h3 { margin: 12px 0 4px; font-size: 19px; }
+.okno-info { color: #888; font-size: 12px; margin-bottom: 8px; }
+.okno-miesnie { color: #ccc; font-size: 14px; line-height: 1.5; margin-bottom: 10px; }
+.okno-miesnie b { color: #eee; }
+.okno-cialo .cialo-svg { max-height: 240px; }
+.okno-karta .przyciski { display: flex; gap: 8px; margin-top: 12px; }
+.okno-karta .przyciski button { flex: 1; padding: 14px; font-size: 16px; border-radius: 10px; border: none; }
+.okno-karta .drugi { background: #2a2a2a; color: #eee; }
+.okno-karta .przycisk { background: #4ade80; color: #111; font-weight: bold; }
+body.bez-przewijania { overflow: hidden; }
+
+/* Dwa zdjęcia na zmianę: start -> koniec ruchu */
+.okno-zdj { position: relative; aspect-ratio: 3 / 2; border-radius: 12px; overflow: hidden; background: #111; }
+.okno-zdj img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.okno-zdj.ruch .kl1 { animation: klatka 2.4s steps(1) infinite; }
+.okno-zdj.ruch .okno-etap::after { content: "START"; animation: etap 2.4s steps(1) infinite; }
+.okno-etap {
+  position: absolute; left: 8px; top: 8px; background: rgba(0, 0, 0, .65); color: #fff;
+  font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 6px;
+}
+@keyframes klatka { 0% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes etap { 0% { content: "START"; } 50% { content: "KONIEC"; } }
+
+/* Zdjęcie przy własnym ćwiczeniu */
+.wlasne-foto { display: flex; gap: 12px; align-items: center; margin: 4px 0 10px; }
+.foto-podglad {
+  width: 96px; height: 64px; flex-shrink: 0; border-radius: 10px; background: #222; border: 1px dashed #444;
+  display: flex; align-items: center; justify-content: center; font-size: 24px; overflow: hidden;
+}
+.foto-podglad img { width: 100%; height: 100%; object-fit: cover; }
+.wlasne-foto-przyciski { display: flex; flex-wrap: wrap; gap: 6px; }
+.wlasne-foto-przyciski .drugi {
+  background: #2a2a2a; color: #eee; border: 1px solid #333; border-radius: 8px; padding: 8px 10px; font-size: 14px; cursor: pointer;
+}
+.galeria { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-height: 360px; overflow-y: auto; margin-bottom: 10px; }
+.galeria-poz {
+  background: #222; border: 1px solid #333; border-radius: 8px; padding: 0; color: #ccc; font-size: 10px;
+  display: flex; flex-direction: column; overflow: hidden; text-align: left; cursor: pointer;
+}
+.galeria-poz img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+.galeria-poz span { padding: 4px 5px; line-height: 1.25; }
+
+/* Podpowiedź „może chodzi o ćwiczenie z bazy?” */
+#wlasne-podobne { display: flex; flex-direction: column; gap: 6px; }
+#wlasne-podobne[hidden] { display: none; }
+.podobne {
+  display: flex; align-items: center; gap: 10px; background: #1f2a22; border: 1px solid #2f5a3a; color: #eee;
+  border-radius: 10px; padding: 6px 10px; text-align: left; font-size: 14px; cursor: pointer;
+}
+
+/* Ćwiczenia bez mięśni */
+#bez-miesni-lista li small { color: #999; }
+.przypisz { background: #f59e0b !important; color: #111 !important; font-size: 14px !important; font-weight: bold; padding: 6px 12px !important; border-radius: 8px !important; }

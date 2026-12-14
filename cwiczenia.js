@@ -15,7 +15,7 @@ const PARTIE = {
   cardio: { nazwa: "Cardio",  ikona: "🏃", kolor: "#06b6d4", slowa: "kondycja aerobowe cardio kardio wytrzymalosc" },
   inne:   { nazwa: "Inne",    ikona: "⭐", kolor: "#6b7280", slowa: "" },
 };
- 
+
 // [id, nazwa, partia, grupa, słowa do wyszukiwarki]
 const MIESNIE = Object.fromEntries([
   // Klatka: mięsień piersiowy większy ma 3 części
@@ -66,7 +66,7 @@ const MIESNIE = Object.fromEntries([
   ["piszcz", "Piszczelowy przedni", "nogi", "Piszczelowy przedni", "piszczelowy piszczel golen przod podudzia"],
   ["serce", "Cardio", "cardio", "Cardio", "cardio kardio serce"],
 ].map(([id, nazwa, partia, grupa, slowa]) => [id, { nazwa, partia, grupa, slowa }]));
- 
+
 // Stare identyfikatory (do kroku 16) -> nowe, dokładniejsze.
 // Dzięki temu Twoje własne ćwiczenia zapisane wcześniej działają dalej.
 // Te same skróty można używać w liście niżej (np. "triceps" = wszystkie 3 głowy).
@@ -81,7 +81,7 @@ const STARE_ID = {
   dwug:    ["dwug_b", "dwug_p"],
   lydki:   ["brzuchaty", "plaszczk"],
 };
- 
+
 // Zamienia listę id (stare i nowe, z powtórzeniami) na listę samych nowych id
 function rozwinMiesnie(lista) {
   const wynik = [];
@@ -92,7 +92,7 @@ function rozwinMiesnie(lista) {
   });
   return wynik;
 }
- 
+
 // =====================================================
 // BAZA ĆWICZEŃ: [nazwa, partia, mięśnie główne, mięśnie pomocnicze, inne nazwy do wyszukiwarki]
 // - główne świecą mocno, pomocnicze słabiej. "Główne" = gdzie ćwiczenie daje największy akcent.
@@ -126,7 +126,7 @@ const WBUDOWANE = [
   ["Pompki na poręczach (dipy)", "klatka", "kl_d triceps", "kl_s bark_p", "dipy dipsy dips porecze"],
   ["Pullover z hantlem", "klatka", "kl_s najsz", "tri_dl zebaty", "pullover przenoszenie hantla za glowe"],
   ["Wyciskanie talerza przed sobą (Svend press)", "klatka", "kl_s", "kl_g bark_p", "svend press talerz"],
- 
+
   // ---------- PLECY ----------
   ["Martwy ciąg", "plecy", "posl_w prost dwug", "czworo przyw plaszczk kaptur najsz przedr_zg brzuch", "mc deadlift martwy klasyczny"],
   ["Rack pull (martwy ciąg z podwyższenia)", "plecy", "posl_w prost", "kaptur dwug przedr_zg najsz", "rack pull"],
@@ -161,7 +161,7 @@ const WBUDOWANE = [
   ["Prostowanie tułowia na ławce rzymskiej", "plecy", "prost", "posl_w dwug", "hyperextension wyprosty laweczka rzymska"],
   ["Superman (unoszenie rąk i nóg leżąc)", "plecy", "prost", "posl_w kaptur_d", "superman"],
   ["Bird dog (wyprost ręki i nogi w klęku)", "plecy", "prost", "posl_w brzuch skosne", "bird dog ptak pies"],
- 
+
   // ---------- NOGI ----------
   ["Przysiad ze sztangą", "nogi", "czworo posl_w", "przyw plaszczk prost", "squat przysiady back squat"],
   ["Przysiad przedni", "nogi", "czworo", "posl_w przyw prost brzuch", "front squat"],
@@ -217,7 +217,7 @@ const WBUDOWANE = [
   ["Unoszenie palców stóp (tibialis raise)", "nogi", "piszcz", "", "tibialis raise piszczel"],
   ["Skoki na skrzynię", "nogi", "czworo posl_w", "brzuchaty plaszczk", "box jump"],
   ["Swing kettlebell", "nogi", "posl_w dwug", "prost bark_p przedr_zg serce", "kettlebell swing kettla odwazniki"],
- 
+
   // ---------- BARKI ----------
   ["Wyciskanie żołnierskie (OHP)", "barki", "bark_p", "bark_b kl_g triceps kaptur_g zebaty", "ohp overhead press wyciskanie sztangi stojac nad glowe"],
   ["Wyciskanie hantli nad głowę", "barki", "bark_p", "bark_b kl_g triceps zebaty", "dumbbell shoulder press siedzac"],
@@ -244,7 +244,7 @@ const WBUDOWANE = [
   ["Odwrotne rozpiętki na maszynie", "barki", "bark_t", "srodek kaptur_s", "reverse pec deck butterfly odwrotny"],
   ["Rotacja zewnętrzna ramienia na wyciągu", "barki", "rotatory", "bark_t", "external rotation rotatory"],
   ["Rotacja zewnętrzna z hantlem leżąc na boku", "barki", "rotatory", "bark_t", "external rotation rotatory"],
- 
+
   // ---------- RĘCE: biceps ----------
   ["Uginanie ramion ze sztangą", "rece", "biceps", "ramienny ramprom", "barbell curl bica biceps sztanga"],
   ["Uginanie ramion ze sztangą łamaną", "rece", "biceps", "ramienny ramprom", "ez bar curl lamana gryf lamany"],
@@ -263,7 +263,7 @@ const WBUDOWANE = [
   ["Uginanie ramion z linką na wyciągu (młotkowe)", "rece", "ramprom ramienny", "biceps", "rope hammer curl mlotki biceps"],
   ["Uginanie ramion nachwytem", "rece", "ramprom ramienny", "biceps przedr_pr", "reverse curl nachwyt biceps"],
   ["Uginanie Zottmana", "rece", "biceps ramprom", "ramienny przedr_pr", "zottman curl"],
- 
+
   // ---------- RĘCE: triceps ----------
   ["Prostowanie ramion na wyciągu", "rece", "tri_bok tri_przys", "tri_dl", "pushdown wyciag triceps"],
   ["Prostowanie ramion na wyciągu z linką", "rece", "tri_bok tri_przys", "tri_dl", "rope pushdown linka"],
@@ -281,7 +281,7 @@ const WBUDOWANE = [
   ["Pompki diamentowe (wąskie)", "rece", "triceps kl_s", "bark_p", "diamond push up waskie pompki"],
   ["Pompki na ławce (dipy na triceps)", "rece", "triceps", "bark_p kl_d", "bench dips pompki tylem"],
   ["Pompki na poręczach na maszynie", "rece", "triceps", "kl_d bark_p", "dip machine dipy"],
- 
+
   // ---------- RĘCE: przedramiona i chwyt ----------
   ["Uginanie nadgarstków", "rece", "przedr_zg", "", "wrist curl nadgarstki"],
   ["Uginanie nadgarstków nachwytem", "rece", "przedr_pr", "", "reverse wrist curl nadgarstki"],
@@ -289,7 +289,7 @@ const WBUDOWANE = [
   ["Spacer farmera", "rece", "przedr_zg kaptur_g", "brzuch skosne czworo posl_w", "farmer walk farmers"],
   ["Zwis na drążku", "rece", "przedr_zg", "najsz", "dead hang wis"],
   ["Ściskacz do dłoni", "rece", "przedr_zg", "", "gripper"],
- 
+
   // ---------- BRZUCH ----------
   ["Plank", "brzuch", "brzuch", "skosne", "deska plank podpor"],
   ["Plank boczny", "brzuch", "skosne", "brzuch posl_s", "side plank deska boczna"],
@@ -314,7 +314,7 @@ const WBUDOWANE = [
   ["Woodchopper na wyciągu", "brzuch", "skosne", "brzuch", "drwal rabanie drewna"],
   ["Pallof press", "brzuch", "skosne", "brzuch", "antyrotacja pallof"],
   ["Skłony boczne z hantlem", "brzuch", "skosne", "prost", "side bend"],
- 
+
   // ---------- CARDIO (serce + słabiej mięśnie, które pracują) ----------
   ["Bieżnia", "cardio", "serce", "czworo dwug lydki", "treadmill bieganie"],
   ["Marsz na bieżni pod górę", "cardio", "serce", "posl_w brzuchaty dwug", "incline walk spacer pod gore"],
@@ -332,6 +332,157 @@ const WBUDOWANE = [
   ["Pajacyki", "cardio", "serce", "lydki bark_b", "jumping jacks"],
   ["Burpees", "cardio", "serce", "kl_s czworo posl_w triceps", "burpee padnij powstan"],
   ["Pchanie sań", "cardio", "serce", "czworo posl_w brzuchaty", "sled push sanie"],
+  // ---- Krok 24: nowe ćwiczenia ----
+  // Klatka: maszyny Hammer Strength (dźwigniowe, ładowane talerzami) i wyciągi
+  ["Wyciskanie na maszynie Hammer (płaskie)", "klatka", "kl_s", "kl_g kl_d bark_p triceps", "hammer strength iso lateral chest press hammer na klate maszyna dzwigniowa talerze plaska"],
+  ["Wyciskanie na maszynie Hammer skośne (incline)", "klatka", "kl_g", "kl_s bark_p triceps", "hammer strength incline chest press hammer na klate skos gorna klata maszyna dzwigniowa"],
+  ["Wyciskanie na maszynie Hammer ujemne (decline)", "klatka", "kl_d", "kl_s triceps bark_p", "hammer strength decline chest press hammer na klate dolna klata maszyna dzwigniowa"],
+  ["Wyciskanie na maszynie Hammer jednorącz", "klatka", "kl_s", "kl_g bark_p triceps", "hammer strength iso lateral jednoracz jedna reka hammer na klate"],
+  ["Wyciskanie na maszynie Hammer szerokie (wide chest)", "klatka", "kl_s kl_d", "kl_g bark_p triceps", "hammer strength wide chest hammer na klate szeroko"],
+  ["Wyciskanie na wyciągu siedząc na ławce", "klatka", "kl_s", "kl_g bark_p triceps", "cable chest press wyciag lawka"],
+  ["Wyciskanie na wyciągu na ławce skośnej", "klatka", "kl_g", "kl_s bark_p triceps", "incline cable press wyciag skos"],
+  ["Wyciskanie na wyciągu stojąc", "klatka", "kl_s", "kl_g bark_p triceps zebaty", "standing cable chest press brama"],
+  ["Rozpiętki na wyciągu na ławce płaskiej", "klatka", "kl_s", "kl_g bark_p", "flat cable fly wyciag lawka"],
+  ["Rozpiętki na wyciągu na ławce skośnej", "klatka", "kl_g", "kl_s bark_p", "incline cable fly wyciag skos"],
+  ["Rozpiętki jednorącz na bramie", "klatka", "kl_s", "kl_d bark_p", "single arm cable crossover jedna reka"],
+  ["Rozpiętki z hantlami na ławce ujemnej", "klatka", "kl_d", "kl_s bark_p", "decline dumbbell fly"],
+  ["Wyciskanie hantli na ławce skośnej chwytem neutralnym", "klatka", "kl_g", "kl_s bark_p triceps", "incline hammer grip press mlotkowy chwyt"],
+  ["Wyciskanie sztangi szerokim chwytem", "klatka", "kl_s", "kl_g bark_p triceps", "wide grip bench press lawa szeroko"],
+  ["Wyciskanie gilotynowe (do szyi)", "klatka", "kl_g kl_s", "bark_p triceps", "guillotine press gilotyna"],
+  ["Wyciskanie na suwnicy Smitha na ławce ujemnej", "klatka", "kl_d", "kl_s triceps bark_p", "smith decline lawa"],
+  ["Wyciskanie hantla jednorącz na ławce", "klatka", "kl_s", "kl_g bark_p triceps skosne", "one arm dumbbell bench press jedna reka"],
+  ["Pompki pochyłe (ręce na ławce)", "klatka", "kl_d kl_s", "triceps bark_p", "incline push up pompki na lawce latwiejsze"],
+  ["Pompki plyometryczne (z klaśnięciem)", "klatka", "kl_s", "triceps bark_p", "plyo push up klasniecie wybuchowe"],
+  ["Pullover ze sztangą", "klatka", "najsz kl_s", "tri_dl zebaty", "barbell pullover"],
+  ["Pompki na kółkach gimnastycznych (ring dips)", "klatka", "kl_d triceps", "bark_p", "ring dips kolka gimnastyczne poręcze"],
+  // Plecy: maszyny Hammer i nowe warianty
+  ["Wiosłowanie na maszynie Hammer (iso-row)", "plecy", "najsz srodek", "bark_t kaptur_s biceps", "hammer strength iso lateral row hammer na plecy maszyna dzwigniowa"],
+  ["Wiosłowanie na maszynie Hammer z góry (high row)", "plecy", "najsz", "srodek bark_t biceps", "hammer strength high row hammer na plecy z gory"],
+  ["Ściąganie na maszynie Hammer (pulldown)", "plecy", "najsz", "srodek biceps bark_t", "hammer strength iso lateral pulldown hammer na plecy sciaganie maszyna"],
+  ["Wiosłowanie na maszynie Hammer z dołu (low row)", "plecy", "srodek najsz", "bark_t kaptur_s biceps", "hammer strength low row hammer na plecy z dolu"],
+  ["Wiosłowanie T-sztangą w podporze (na maszynie)", "plecy", "srodek najsz", "bark_t kaptur_s biceps", "chest supported t bar row lezac maszyna"],
+  ["Wiosłowanie landmine jednorącz (Meadows row)", "plecy", "najsz srodek", "bark_t biceps przedr_zg", "meadows row landmine jednoracz"],
+  ["Wiosłowanie sztangą leżąc na ławce (seal row)", "plecy", "srodek najsz", "bark_t kaptur_s biceps", "seal row lezac na lawce"],
+  ["Wiosłowanie na suwnicy Smitha", "plecy", "najsz srodek", "bark_t biceps prost", "smith row wioslowanie"],
+  ["Wiosłowanie na wyciągu górnym w klęku", "plecy", "najsz", "srodek biceps", "kneeling high pulley row"],
+  ["Wiosłowanie na wyciągu do twarzy (wysoko)", "plecy", "srodek bark_t", "kaptur_s najsz biceps", "low pulley row to neck wiosłowanie wysoko"],
+  ["Ściąganie drążka zza karku", "plecy", "najsz", "srodek biceps bark_t", "behind the neck pulldown"],
+  ["Podciąganie z obciążeniem", "plecy", "najsz", "srodek biceps bark_t", "weighted pull up pas obciazenie"],
+  ["Martwy ciąg ze sztangą heksagonalną (trap bar)", "plecy", "posl_w czworo prost", "dwug kaptur_g przedr_zg", "trap bar deadlift hex bar heksagonalna"],
+  ["Martwy ciąg na maszynie Hammer", "plecy", "posl_w prost", "dwug czworo kaptur_g przedr_zg", "hammer strength deadlift maszyna"],
+  ["Martwy ciąg z deficytu", "plecy", "prost posl_w dwug", "czworo kaptur_g przedr_zg", "deficit deadlift podwyzszenie pod stopami"],
+  ["Szrugsy na suwnicy Smitha", "plecy", "kaptur_g", "kaptur_s", "smith shrug kaptury"],
+  ["Rozciąganie gumy przed sobą (band pull apart)", "plecy", "bark_t srodek", "kaptur_s rotatory", "band pull apart guma"],
+  ["Odwrotne unoszenie nóg (reverse hyper)", "plecy", "posl_w prost", "dwug", "reverse hyperextension"],
+  // Nogi
+  ["Przysiad na maszynie Hammer (V-squat)", "nogi", "czworo posl_w", "przyw dwug", "hammer strength v squat hammer na nogi maszyna przysiad"],
+  ["Wypychanie na suwnicy – stopy wąsko", "nogi", "czworo", "posl_w", "narrow stance leg press waskie stopy"],
+  ["Hack przysiad ze sztangą (sztanga za nogami)", "nogi", "czworo", "posl_w przyw", "barbell hack squat"],
+  ["Hack przysiad – stopy wąsko", "nogi", "czworo", "posl_w", "narrow hack squat"],
+  ["Przysiad ze sztangą szeroko", "nogi", "czworo posl_w przyw", "dwug prost", "wide stance squat szeroki przysiad"],
+  ["Przysiad do skrzyni (box squat)", "nogi", "czworo posl_w", "dwug przyw prost", "box squat skrzynia"],
+  ["Przysiad Zerchera", "nogi", "czworo posl_w", "prost brzuch biceps", "zercher squat"],
+  ["Przysiad ze sztangą nad głową (overhead squat)", "nogi", "czworo posl_w", "bark_p kaptur_g brzuch prost", "overhead squat"],
+  ["Przysiad z hantlami", "nogi", "czworo posl_w", "przyw dwug przedr_zg", "dumbbell squat hantle"],
+  ["Przysiad z wyskokiem (jump squat)", "nogi", "czworo posl_w", "brzuchaty plaszczk", "jump squat wyskok"],
+  ["Wykroki ze sztangą", "nogi", "czworo posl_w", "przyw posl_s dwug", "barbell lunge wypady sztanga"],
+  ["Wykroki chodzone ze sztangą", "nogi", "czworo posl_w", "przyw posl_s dwug", "barbell walking lunge wypady"],
+  ["Przysiad wykroczny na suwnicy Smitha", "nogi", "czworo posl_w", "przyw posl_s", "smith split squat"],
+  ["Przysiad bułgarski ze sztangą", "nogi", "czworo posl_w", "przyw posl_s dwug", "bulgarian split squat sztanga"],
+  ["Wejścia na skrzynię ze sztangą", "nogi", "czworo posl_w", "posl_s dwug", "barbell step up"],
+  ["Martwy ciąg rumuński na suwnicy Smitha", "nogi", "dwug posl_w", "prost", "smith rdl stiff leg"],
+  ["Przeciąganie linki między nogami (pull through)", "nogi", "posl_w dwug", "prost", "cable pull through"],
+  ["Unoszenie tułowia na GHD (glute ham raise)", "nogi", "dwug", "posl_w brzuchaty", "glute ham raise ghd"],
+  ["Uginanie nóg na piłce", "nogi", "dwug", "posl_w", "ball leg curl pilka"],
+  ["Prostowanie nogi jednonóż na maszynie", "nogi", "czworo", "", "single leg extension jedna noga"],
+  ["Wspięcia na palce na suwnicy Smitha", "nogi", "brzuchaty", "plaszczk", "smith calf raise lydki"],
+  ["Wspięcia na palce w opadzie (osiołek)", "nogi", "brzuchaty", "plaszczk", "donkey calf raise lydki"],
+  ["Mostek biodrowy jednonóż", "nogi", "posl_w posl_s", "dwug", "single leg glute bridge"],
+  ["Zarzut sztangi (power clean)", "nogi", "posl_w czworo kaptur_g", "dwug prost bark_p przedr_zg", "power clean zarzut olimpijskie"],
+  ["Thruster z kettlebell", "nogi", "czworo posl_w bark_p", "triceps brzuch", "thruster kettlebell przysiad z wyciskaniem"],
+  ["Tureckie wstawanie (Turkish get-up)", "brzuch", "brzuch skosne bark_p", "posl_w czworo rotatory", "turkish get up kettlebell"],
+  // Barki
+  ["Wyciskanie na maszynie Hammer barkowej", "barki", "bark_p", "bark_b triceps", "hammer strength shoulder press hammer na barki maszyna"],
+  ["Wyciskanie sztangi siedząc", "barki", "bark_p", "bark_b kl_g triceps", "seated barbell press ohp siedzac"],
+  ["Wyciskanie hantli stojąc", "barki", "bark_p", "bark_b triceps brzuch", "standing dumbbell press"],
+  ["Wyciskanie na suwnicy Smitha nad głowę", "barki", "bark_p", "bark_b triceps", "smith shoulder press"],
+  ["Wyciskanie hantla jednorącz nad głowę", "barki", "bark_p", "bark_b triceps skosne", "one arm dumbbell press"],
+  ["Wyciskanie na wyciągu nad głowę", "barki", "bark_p", "bark_b triceps", "cable shoulder press"],
+  ["Unoszenie hantli bokiem siedząc", "barki", "bark_b", "bark_p kaptur_g", "seated lateral raise boczne siedzac"],
+  ["Unoszenie hantla bokiem na ławce skośnej", "barki", "bark_b", "bark_t", "incline lateral raise"],
+  ["Unoszenie sztangi w przód", "barki", "bark_p", "kl_g bark_b", "barbell front raise"],
+  ["Unoszenie hantli w przód leżąc na ławce skośnej", "barki", "bark_p", "kl_g", "incline front raise"],
+  ["Podciąganie hantli wzdłuż tułowia", "barki", "bark_b kaptur_g", "bark_p biceps", "dumbbell upright row"],
+  ["Podciąganie wzdłuż tułowia na wyciągu", "barki", "bark_b kaptur_g", "bark_p biceps", "cable upright row"],
+  ["Podciąganie wzdłuż tułowia na suwnicy Smitha", "barki", "bark_b kaptur_g", "bark_p biceps", "smith upright row"],
+  ["Odwrotne rozpiętki leżąc na ławce skośnej", "barki", "bark_t", "srodek kaptur_s", "lying rear delt raise tylny bark"],
+  ["Wiosłowanie linką na tylny bark", "barki", "bark_t", "srodek kaptur_s rotatory", "rope rear delt row tylny bark"],
+  ["Wiosłowanie sztangą na tylny bark", "barki", "bark_t srodek", "kaptur_s biceps", "barbell rear delt row"],
+  ["Wyciskanie kubańskie (cuban press)", "barki", "rotatory bark_t", "bark_b kaptur_s", "cuban press rotatory"],
+  ["Rotacja wewnętrzna ramienia na wyciągu", "barki", "rotatory", "kl_s", "internal rotation"],
+  ["Unoszenie hantli w płaszczyźnie łopatki (scaption)", "barki", "bark_p bark_b", "kaptur_d zebaty", "scaption litera y"],
+  ["Unoszenie ramion bokiem z gumą", "barki", "bark_b", "bark_p kaptur_g", "band lateral raise guma"],
+  // Ręce: biceps (dużo nowych wariantów uginania)
+  ["Uginanie ramion z hantlami naprzemiennie", "rece", "biceps", "ramienny ramprom", "alternate dumbbell curl naprzemienne bica"],
+  ["Uginanie ramion z hantlami siedząc", "rece", "biceps", "ramienny ramprom", "seated dumbbell curl siedzac bica"],
+  ["Uginanie ramienia na modlitewniku hantlem (jednorącz)", "rece", "biceps_kr biceps_dl ramienny", "ramprom", "one arm preacher curl modlitewnik hantel"],
+  ["Uginanie ramion na modlitewniku z hantlami", "rece", "biceps_kr biceps_dl ramienny", "ramprom", "dumbbell preacher curl modlitewnik"],
+  ["Uginanie ramion na modlitewniku na wyciągu", "rece", "biceps_kr biceps_dl ramienny", "ramprom", "cable preacher curl modlitewnik wyciag"],
+  ["Uginanie ramion na modlitewniku na maszynie", "rece", "biceps_kr biceps_dl ramienny", "ramprom", "machine preacher curl modlitewnik maszyna hammer"],
+  ["Uginanie młotkowe na modlitewniku", "rece", "ramienny ramprom", "biceps", "preacher hammer curl mlotki modlitewnik"],
+  ["Uginanie młotkowe naprzemiennie", "rece", "ramprom ramienny", "biceps", "alternate hammer curl mlotki"],
+  ["Uginanie młotkowe na ławce skośnej", "rece", "ramprom ramienny biceps_dl", "biceps_kr", "incline hammer curl mlotki skos"],
+  ["Uginanie ramion przy tułowiu (drag curl)", "rece", "biceps_dl", "biceps_kr ramienny", "drag curl"],
+  ["Uginanie ramion na wyciągu górnym (double biceps)", "rece", "biceps_kr", "biceps_dl ramienny", "overhead cable curl double biceps brama gora"],
+  ["Uginanie ramion leżąc na wyciągu", "rece", "biceps", "ramienny", "lying cable curl"],
+  ["Uginanie ramion ze sztangą wąskim chwytem", "rece", "biceps_dl", "biceps_kr ramienny", "close grip barbell curl waski chwyt"],
+  ["Uginanie ramion ze sztangą szerokim chwytem", "rece", "biceps_kr", "biceps_dl ramienny", "wide grip barbell curl szeroki chwyt"],
+  ["Uginanie ramion ze sztangą łamaną wąsko", "rece", "biceps_dl", "biceps_kr ramienny", "close grip ez curl lamana"],
+  ["Uginanie ramion nachwytem na modlitewniku", "rece", "ramprom ramienny", "biceps przedr_pr", "reverse preacher curl"],
+  ["Uginanie ramion nachwytem na wyciągu", "rece", "ramprom ramienny", "biceps przedr_pr", "reverse cable curl"],
+  ["Uginanie ramion z hantlami leżąc na ławce", "rece", "biceps_dl", "biceps_kr", "lying supine dumbbell curl"],
+  ["Uginanie ramion ze sztangą leżąc przodem na ławce", "rece", "biceps_kr", "biceps_dl ramienny", "lying high bench barbell curl"],
+  ["Uginanie ramion 21 (7+7+7)", "rece", "biceps", "ramienny ramprom", "21s dwudziestkajedynka siedem"],
+  ["Uginanie ramion z hantlami na zewnątrz", "rece", "biceps_kr", "biceps_dl", "inner biceps curl na boki"],
+  ["Uginanie koncentryczne stojąc w opadzie", "rece", "biceps ramienny", "ramprom", "standing concentration curl"],
+  ["Uginanie Zottmana na modlitewniku", "rece", "biceps ramprom", "ramienny przedr_pr", "zottman preacher curl"],
+  ["Uginanie ramion ekscentryczne (powolne opuszczanie)", "rece", "biceps", "ramienny ramprom", "negatywy ekscentryczne powolne opuszczanie eccentric curl"],
+  // Ręce: triceps
+  ["Wyciskanie JM (JM press)", "rece", "triceps", "kl_s bark_p", "jm press"],
+  ["Wyciskanie Tate'a (Tate press)", "rece", "tri_bok tri_przys", "tri_dl", "tate press"],
+  ["Pompki na poręczach (wersja na triceps)", "rece", "triceps", "kl_d bark_p", "dips triceps poręcze pionowo"],
+  ["Pompki na ławce z obciążeniem", "rece", "triceps", "kl_d bark_p", "weighted bench dip talerz"],
+  ["Prostowanie ramion na wyciągu z uchwytem V", "rece", "tri_bok tri_przys", "tri_dl", "v bar pushdown"],
+  ["Prostowanie ramion leżąc na wyciągu", "rece", "triceps", "", "lying cable triceps extension"],
+  ["Prostowanie ramion na wyciągu w klęku (zza głowy)", "rece", "tri_dl", "tri_bok tri_przys", "kneeling cable triceps extension"],
+  ["Francuskie wyciskanie na ławce ujemnej", "rece", "triceps", "", "decline skull crusher"],
+  ["Francuskie wyciskanie na ławce skośnej", "rece", "tri_dl", "tri_bok tri_przys", "incline skull crusher"],
+  ["Prostowanie ramion z hantlem oburącz zza głowy", "rece", "tri_dl", "tri_bok tri_przys", "dumbbell overhead extension oburacz"],
+  ["Wyciskanie wąskim chwytem na suwnicy Smitha", "rece", "triceps", "kl_s bark_p", "smith close grip"],
+  ["Wyciskanie hantli wąsko (do siebie)", "rece", "triceps kl_s", "bark_p", "close grip dumbbell press"],
+  // Ręce: przedramiona
+  ["Uginanie palców ze sztangą", "rece", "przedr_zg", "", "finger curls palce chwyt"],
+  ["Trzymanie talerzy w palcach (plate pinch)", "rece", "przedr_zg", "przedr_pr", "plate pinch chwyt talerze"],
+  ["Uginanie nadgarstków za plecami", "rece", "przedr_zg", "", "behind the back wrist curl"],
+  // Brzuch
+  ["Spięcia brzucha na wyciągu stojąc", "brzuch", "brzuch", "skosne", "standing cable crunch allahy stojac"],
+  ["Brzuszki z obciążeniem", "brzuch", "brzuch", "skosne", "weighted crunch talerz"],
+  ["Brzuszki skośne", "brzuch", "skosne", "brzuch", "oblique crunch boki"],
+  ["Skłony boczne na wyciągu górnym", "brzuch", "skosne", "brzuch", "cable side bend boki"],
+  ["Przyciąganie kolan siedząc na ławce", "brzuch", "brzuch biodrowy", "skosne", "leg pull in seated knee tuck"],
+  ["Siady z leżenia (sit-up)", "brzuch", "brzuch biodrowy", "skosne", "sit up siady"],
+  ["Rolowanie sztangi (rollout)", "brzuch", "brzuch", "najsz skosne", "barbell rollout kolko sztanga"],
+  ["Przyciąganie kolan na piłce", "brzuch", "brzuch", "biodrowy", "exercise ball pull in pilka"],
+  ["Brzuszki odwrotne na wyciągu", "brzuch", "brzuch", "biodrowy", "cable reverse crunch"],
+  ["Russian twist na wyciągu", "brzuch", "skosne", "brzuch", "cable russian twist skrety"],
+  ["Dotykanie pięt leżąc (heel touches)", "brzuch", "skosne", "brzuch", "heel touchers piety"],
+  // Cardio
+  ["Liny bojowe (battle ropes)", "cardio", "serce", "bark_p bark_b brzuch", "battle ropes liny"],
+  ["Rower poziomy (leżący)", "cardio", "serce", "czworo", "recumbent bike rower poziomy"],
+  ["Schody ruchome (stepmill)", "cardio", "serce", "czworo posl_w", "stepmill schody"],
+  ["Ciągnięcie sań", "cardio", "serce", "czworo posl_w dwug", "sled drag sanie"],
+  ["Walka z cieniem (shadow boxing)", "cardio", "serce", "bark_p brzuch", "shadow boxing boks"],
+  ["Rzuty piłką lekarską o ziemię (slam)", "cardio", "serce najsz brzuch", "bark_p posl_w", "medicine ball slam pilka lekarska"],
 ].map(([nazwa, partia, glowne, dodatkowe, slowa]) => {
   const g = rozwinMiesnie(glowne.split(" ").filter(Boolean));
   return {
@@ -342,11 +493,13 @@ const WBUDOWANE = [
     slowa: slowa || "",
   };
 });
- 
+
 // Własne ćwiczenia użytkownika (zapisane w localStorage pod kluczem "wlasne"),
 // ten sam format: { nazwa, partia, glowne: [...], dodatkowe: [...] }
 let wlasne = JSON.parse(localStorage.getItem("wlasne")) || [];
- 
+// Krok 24: zdjęcia własnych ćwiczeń { nazwa: "id_zdjecia_z_bazy" albo "data:image/jpeg..." (własne zdjęcie) }
+let zdjeciaWlasne = JSON.parse(localStorage.getItem("zdjeciaWlasne")) || {};
+
 // Stare własne ćwiczenia mają ogólne mięśnie ("triceps", "posl"...).
 // Zamieniamy je na dokładne (triceps -> 3 głowy), nic się nie gubi.
 function ujednolicWlasne() {
@@ -356,7 +509,7 @@ function ujednolicWlasne() {
     if (!PARTIE[w.partia]) w.partia = w.glowne.length ? MIESNIE[w.glowne[0]].partia : "inne";
   });
 }
- 
+
 // CWICZENIA = wbudowane + własne. Cała reszta aplikacji korzysta tylko z tej listy,
 // więc własne ćwiczenia same pojawiają się w podpowiedziach, na sylwetce i w podsumowaniu.
 let CWICZENIA = [];
@@ -367,21 +520,22 @@ function polaczCwiczenia() {
 function zapiszWlasne() {
   ujednolicWlasne();
   localStorage.setItem("wlasne", JSON.stringify(wlasne));
+  localStorage.setItem("zdjeciaWlasne", JSON.stringify(zdjeciaWlasne));
   polaczCwiczenia();
 }
 polaczCwiczenia();
- 
+
 function znajdzCwiczenie(nazwa) {
   const n = nazwa.toLowerCase();
   return CWICZENIA.find(c => c.nazwa.toLowerCase() === n);
 }
- 
+
 // Zwraca partię dla nazwy ćwiczenia (własne ćwiczenia spoza listy -> "inne")
 function partiaCwiczenia(nazwa) {
   const c = znajdzCwiczenie(nazwa);
   return c ? c.partia : "inne";
 }
- 
+
 // Dla listy nazw ćwiczeń zwraca { glowne: [...], dodatkowe: [...] }.
 // Mięsień, który był gdzieś główny, nie trafia już do pomocniczych.
 function miesnieCwiczen(nazwy) {
@@ -396,7 +550,7 @@ function miesnieCwiczen(nazwy) {
   glowne.forEach(m => dodatkowe.delete(m));
   return { glowne: [...glowne], dodatkowe: [...dodatkowe] };
 }
- 
+
 // Grupy mięśni (np. "Triceps" = 3 głowy) – do podsumowania tygodnia
 function grupyMiesni(ids) {
   return [...new Set(ids.map(m => MIESNIE[m].grupa))];
@@ -405,7 +559,7 @@ function kolorGrupy(grupa) {
   const id = Object.keys(MIESNIE).find(m => MIESNIE[m].grupa === grupa);
   return PARTIE[MIESNIE[id].partia].kolor;
 }
- 
+
 // Krótki opis mięśni: cała grupa -> sama nazwa grupy ("Triceps"), część -> dokładne nazwy.
 // np. ["tri_dl"] -> "Triceps – głowa długa", ["tri_dl","tri_bok","tri_przys"] -> "Triceps"
 // Zwraca listę [{ nazwa, kolor }] (do legendy) – opisMiesni() skleja ją w tekst.
@@ -430,9 +584,14 @@ function pozycjeMiesni(ids) {
 function opisMiesni(ids) {
   return pozycjeMiesni(ids).map(p => p.nazwa).join(", ");
 }
- 
-// Tworzy kółko z ikoną w kolorze partii
-function ikonaCwiczenia(nazwa) {
+
+// Ikona ćwiczenia: zdjęcie (krok 24, zdjecia.js), a gdy go nie ma – kółko z ikoną w kolorze partii.
+// naWybor – co zrobić po kliknięciu „Wybierz” w powiększeniu (np. w podpowiedziach).
+function ikonaCwiczenia(nazwa, naWybor) {
+  if (typeof miniaturaCwiczenia === "function") {
+    const m = miniaturaCwiczenia(nazwa, naWybor);
+    if (m) return m;
+  }
   const p = PARTIE[partiaCwiczenia(nazwa)];
   const el = document.createElement("span");
   el.className = "ikona";
@@ -441,4 +600,3 @@ function ikonaCwiczenia(nazwa) {
   el.title = p.nazwa;
   return el;
 }
- 

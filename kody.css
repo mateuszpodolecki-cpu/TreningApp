@@ -1,0 +1,55 @@
+/* =====================================================
+   KONTO I LOGOWANIE (krok 14)
+   ===================================================== */
+
+/* Trzy zakładki na dole – trochę mniejsze, żeby zmieściły się na iPhonie */
+nav button { padding: 16px 4px; font-size: 15px; white-space: nowrap; }
+
+/* Ekran logowania na całą stronę */
+.ekran-logowania {
+  position: fixed; inset: 0; z-index: 100; background: #111; overflow-y: auto;
+  padding: calc(48px + env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom));
+}
+.ekran-logowania .karta { max-width: 400px; margin: 0 auto; }
+.ekran-logowania h1 { text-align: center; font-size: 34px; margin-bottom: 8px; }
+#log-opis { text-align: center; color: #aaa; line-height: 1.4; margin-bottom: 24px; }
+.ekran-logowania form button:disabled { opacity: .5; }
+.ekran-logowania .link { margin-top: 10px; }
+.link.cichy { background: none; border: none; color: #888; font-weight: normal; font-size: 14px; }
+.info { color: #4ade80; font-size: 14px; line-height: 1.4; margin-bottom: 10px; }
+.info:empty { display: none; }
+
+/* Zakładka Konto */
+.konto-karta { background: #1c1c1c; border-radius: 14px; padding: 16px; line-height: 1.5; }
+.konto-karta b { font-size: 18px; word-break: break-all; }
+#konto-status { margin-top: 10px; color: #aaa; font-size: 14px; }
+#konto-status:empty { display: none; }
+.konto-opis { color: #888; font-size: 14px; line-height: 1.5; margin: 16px 0; }
+.link.wyloguj { color: #f87171; }
+
+/* =====================================================
+   KROK 21: wybór płci (sylwetka kobiety / mężczyzny)
+   ===================================================== */
+/* Ekran zakładania konta */
+.plec-wybor { border: none; padding: 0; margin: 0 0 10px; display: flex; gap: 10px; flex-wrap: wrap; }
+.plec-wybor[hidden] { display: none; }
+.plec-wybor legend { width: 100%; color: #ccc; font-size: 15px; margin-bottom: 8px; padding: 0; }
+.plec-wybor legend small { color: #888; font-size: 13px; }
+.plec-wybor label { flex: 1; cursor: pointer; }
+.plec-wybor input { position: absolute; opacity: 0; pointer-events: none; }
+.plec-wybor span {
+  display: block; text-align: center; padding: 14px 8px; border-radius: 10px;
+  background: #1c1c1c; border: 1px solid #333; font-size: 16px; color: #ddd;
+}
+.plec-wybor input:checked + span { border-color: #4ade80; background: #1f2d22; color: #fff; font-weight: bold; }
+.plec-wybor input:focus-visible + span { outline: 2px solid #4ade80; }
+
+/* Zakładka Konto */
+.plec-konto { flex-wrap: wrap; margin-top: 28px; }
+.plec-przyciski { display: flex; gap: 6px; background: #111; border-radius: 10px; padding: 4px; }
+.plec-przyciski button {
+  border: none; border-radius: 8px; padding: 9px 10px; font-size: 14px; cursor: pointer;
+  background: transparent; color: #aaa; white-space: nowrap;
+}
+.plec-przyciski button.wybrana { background: #4ade80; color: #111; font-weight: bold; }
+.plec-przyciski button:disabled { opacity: .5; }

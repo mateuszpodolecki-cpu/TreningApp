@@ -1,0 +1,33 @@
+/* =====================================================
+   KROK 22: kody treningów
+   ===================================================== */
+
+/* Podpowiedź „🔗 Wczytaj trening z kodu” w polu nazwy */
+.lista-podp li.kod-podp { color: #4ade80; font-weight: bold; }
+
+/* Lista ćwiczeń z cudzego treningu: zielona zamiast niebieskiej */
+.plan.obcy { background: #12221a; border-color: #1f5135; }
+.plan.obcy .plan-gora b { color: #86efac; }
+.plan.obcy .plan-lista li.wybrane { border-color: #4ade80; }
+
+#udostepnij-dzien { margin-top: 10px; }
+
+/* Okienko z kodem */
+.okno-tlo {
+  position: fixed; inset: 0; z-index: 40; background: #000b;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.okno {
+  width: 100%; max-width: 380px; background: #1a1a1a; border: 1px solid #333;
+  border-radius: 18px; padding: 6px 18px 14px; box-shadow: 0 10px 40px #000a;
+}
+.okno h2 { color: #eee; margin: 14px 0 10px; overflow-wrap: anywhere; }
+.kod-duzy {
+  font: bold 40px/1 ui-monospace, Menlo, monospace; letter-spacing: 4px; text-align: center;
+  color: #4ade80; background: #111; border: 2px dashed #2f6b45; border-radius: 14px;
+  padding: 18px 0; margin: 4px 0 12px; user-select: all; -webkit-user-select: all;
+}
+.okno-opis { color: #bbb; font-size: 14px; line-height: 1.5; }
+.okno-mala { color: #888; font-size: 12px; line-height: 1.4; margin: 12px 0 0; }
+.okno .link { margin-top: 8px; }
+.lista-podp li.kod-podp small.kod-maly { color: #4ade80; font: bold 15px ui-monospace, Menlo, monospace; max-width: none; white-space: nowrap; }
